@@ -170,12 +170,14 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: ce769efe159d548e88ca97e293c4bc3d, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EnemyShooter
-  moveSpeed: 1.5
+  moveSpeed: 2.5
   maxHealth: 40
   contactDamage: 10
   separationRadius: 1.5
   separationStrength: 6
+  flashMaterial: {fileID: 2100000, guid: 542da211a267b44f7b5fa08d3177be27, type: 2}
+  deathEffect: {fileID: 8147946589314126008, guid: 2a0f53e05ece142b6a8073610fd96bc4, type: 3}
   attackRange: 6
   retreatRange: 4
-  fireInterval: 2
+  fireInterval: 1.5
   projectilePrefab: {fileID: 7481285985117113535, guid: 8ace174219bd84dbc82ef6f197c5197b, type: 3}

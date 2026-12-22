@@ -2,12 +2,12 @@ using UnityEngine;
 
 public class PlayerMovement : MonoBehaviour
 {
-    public float moveSpeed = 7f;
+    public float moveSpeed = 8f;
     public float acceleration = 120f; // bigger number = snappier starts and stops
 
-    public float dashSpeed = 22f;
+    public float dashSpeed = 24f;
     public float dashDuration = 0.15f;
-    public float dashCooldown = 0.6f;
+    public float dashCooldown = 0.45f;
 
     private Rigidbody2D rb;
     private PlayerHealth health;

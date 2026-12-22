@@ -185,6 +185,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 7317fb9400576402ca56e45ab154841e, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EnemyChaser
-  moveSpeed: 2
+  moveSpeed: 4
   maxHealth: 30
   contactDamage: 10
+  separationRadius: 1.5
+  separationStrength: 6
+  flashMaterial: {fileID: 2100000, guid: 542da211a267b44f7b5fa08d3177be27, type: 2}
+  deathEffect: {fileID: 222932763455248075, guid: c5b0af0e3a799441bb1d8c7a23b9cc6f, type: 3}

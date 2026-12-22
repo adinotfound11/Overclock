@@ -4,14 +4,14 @@ public class EnemyShooter : EnemyBase
 {
     public float attackRange = 6f;
     public float retreatRange = 4f;
-    public float fireInterval = 2f;
+    public float fireInterval = 1.5f;
     public EnemyProjectile projectilePrefab;
 
     private float fireTimer;
 
     void Reset()
     {
-        moveSpeed = 1.5f;
+        moveSpeed = 2.5f;
         maxHealth = 40f;
         contactDamage = 10f;
     }

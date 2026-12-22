@@ -3,7 +3,7 @@ using UnityEngine;
 public class CameraFollow : MonoBehaviour
 {
     public Transform player;
-    public float smoothTime = 0.15f;
+    public float smoothTime = 0.08f;
     public float maxLookAhead = 1.5f;
 
     private Vector3 velocity = Vector3.zero;

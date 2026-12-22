@@ -2,7 +2,7 @@ using UnityEngine;
 
 public class EnemyProjectile : MonoBehaviour
 {
-    public float speed = 5f;
+    public float speed = 8f;
     public float damage = 10f;
     public float lifetime = 5f;
 

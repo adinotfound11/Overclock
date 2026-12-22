@@ -2,9 +2,9 @@ using UnityEngine;
 
 public class EnemyRunner : EnemyBase
 {
-    public float chargeSpeed = 8f;
+    public float chargeSpeed = 14f;
     public float chargeDuration = 0.4f;
-    public float chargeInterval = 3f;
+    public float chargeInterval = 2f;
 
     private float chargeTimer;
     private float cooldown;
@@ -12,7 +12,7 @@ public class EnemyRunner : EnemyBase
 
     void Reset()
     {
-        moveSpeed = 3.5f;
+        moveSpeed = 5f;
         maxHealth = 15f;
         contactDamage = 15f;
     }

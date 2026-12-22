@@ -170,6 +170,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 4f99f5f460dab463dae391fc188ba40e, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EnemyProjectile
-  speed: 5
+  speed: 8
   damage: 10
   lifetime: 5

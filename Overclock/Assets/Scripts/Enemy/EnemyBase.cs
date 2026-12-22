@@ -10,13 +10,23 @@ public abstract class EnemyBase : MonoBehaviour
     public float separationRadius = 1.5f;
     public float separationStrength = 6f;
 
+    // flashes white when hit, and bursts into bits when killed
+    public Material flashMaterial;
+    public GameObject deathEffect;
+
     protected float currentHealth;
     protected Transform player;
     protected Rigidbody2D rb;
 
+    private SpriteRenderer sprite;
+    private Material normalMaterial;
+    private float flashTimer;
+
     protected virtual void Awake()
     {
         rb = GetComponent<Rigidbody2D>();
+        sprite = GetComponent<SpriteRenderer>();
+        normalMaterial = sprite.sharedMaterial;
         currentHealth = maxHealth;
     }
 
@@ -26,6 +36,19 @@ public abstract class EnemyBase : MonoBehaviour
         if (target != null)
         {
             player = target.transform;
+        }
+    }
+
+    void Update()
+    {
+        // go back to the normal colour after the hit flash
+        if (flashTimer > 0)
+        {
+            flashTimer -= Time.deltaTime;
+            if (flashTimer <= 0)
+            {
+                sprite.sharedMaterial = normalMaterial;
+            }
         }
     }
 
@@ -80,14 +103,35 @@ public abstract class EnemyBase : MonoBehaviour
         if (currentHealth <= 0 || damage <= 0) return;
 
         currentHealth = Mathf.Max(0, currentHealth - damage);
+
+        if (flashMaterial != null)
+        {
+            sprite.sharedMaterial = flashMaterial;
+            flashTimer = 0.06f;
+        }
+
         if (currentHealth <= 0)
         {
             Die();
         }
     }
 
+    // true once the enemy has no health left (it gets removed at the end of the frame)
+    public bool IsDead()
+    {
+        return currentHealth <= 0;
+    }
+
     void Die()
     {
+        if (GameManager.instance != null)
+        {
+            GameManager.instance.kills++;
+        }
+        if (deathEffect != null)
+        {
+            Instantiate(deathEffect, transform.position, Quaternion.identity);
+        }
         Destroy(gameObject);
     }
 

@@ -4,7 +4,7 @@ public class EnemyChaser : EnemyBase
 {
     void Reset()
     {
-        moveSpeed = 2f;
+        moveSpeed = 4f;
         maxHealth = 30f;
         contactDamage = 10f;
     }

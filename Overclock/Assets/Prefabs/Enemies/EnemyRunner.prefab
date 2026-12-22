@@ -184,11 +184,13 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 7c9a0a2dd60e84a46b8aa6309d9b35d2, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EnemyRunner
-  moveSpeed: 3.5
+  moveSpeed: 5
   maxHealth: 15
   contactDamage: 15
   separationRadius: 1.5
   separationStrength: 6
-  chargeSpeed: 8
+  flashMaterial: {fileID: 2100000, guid: 542da211a267b44f7b5fa08d3177be27, type: 2}
+  deathEffect: {fileID: 9027433110432810390, guid: b4e991a85364f44abbefe1c287f23afd, type: 3}
+  chargeSpeed: 14
   chargeDuration: 0.4
-  chargeInterval: 3
+  chargeInterval: 2
