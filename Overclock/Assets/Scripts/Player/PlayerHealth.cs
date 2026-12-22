@@ -49,10 +49,11 @@ public class PlayerHealth : MonoBehaviour
         nextDamageTime = Time.time + invulnerabilityTime;
         hitTime = Time.unscaledTime;
 
-        // flash white and shake the camera
+        // flash white, shake the camera and glitch the screen
         sprite.sharedMaterial = flashMaterial;
         Invoke("StopFlash", 0.1f);
         Camera.main.GetComponent<CameraFollow>().Shake(0.15f, 0.25f);
+        Camera.main.GetComponent<RetroScreen>().Glitch();
 
         if (currentHealth <= 0) Destroy(gameObject);
     }
