@@ -1,19 +1,14 @@
-using System.Collections.Generic;
 using UnityEngine;
 
-[RequireComponent(typeof(Rigidbody2D))]
 public abstract class EnemyBase : MonoBehaviour
 {
-    [Header("Enemy Stats")]
     public float moveSpeed = 2f;
     public float maxHealth = 30f;
     public float contactDamage = 10f;
 
-    [Header("Separation")]
+    // how far away enemies push each other, and how hard
     public float separationRadius = 1.5f;
     public float separationStrength = 6f;
-
-    private static readonly List<Collider2D> nearby = new List<Collider2D>();
 
     protected float currentHealth;
     protected Transform player;
@@ -28,10 +23,13 @@ public abstract class EnemyBase : MonoBehaviour
     protected virtual void Start()
     {
         GameObject target = GameObject.FindWithTag("Player");
-        if (target != null) player = target.transform;
+        if (target != null)
+        {
+            player = target.transform;
+        }
     }
 
-    protected void FixedUpdate()
+    void FixedUpdate()
     {
         if (player == null)
         {
@@ -40,11 +38,14 @@ public abstract class EnemyBase : MonoBehaviour
         }
 
         UpdateAI();
-        ApplySeparation();
+        PushAwayFromOtherEnemies();
     }
 
-    // Override this to give an enemy its own behaviour (Runner, Shooter, ...)
-    protected virtual void UpdateAI() => MoveTowardsPlayer();
+    // each enemy type can change this to move in its own way
+    protected virtual void UpdateAI()
+    {
+        MoveTowardsPlayer();
+    }
 
     protected void MoveTowardsPlayer()
     {
@@ -52,26 +53,26 @@ public abstract class EnemyBase : MonoBehaviour
         rb.linearVelocity = direction * moveSpeed;
     }
 
-    // Steers away from nearby enemies so a swarm spreads out instead of clumping
-    private void ApplySeparation()
+    // stops enemies from all clumping together
+    void PushAwayFromOtherEnemies()
     {
         Vector2 push = Vector2.zero;
-        ContactFilter2D solidOnly = new ContactFilter2D { useTriggers = false };
-        Physics2D.OverlapCircle(rb.position, separationRadius, solidOnly, nearby);
+        Collider2D[] nearby = Physics2D.OverlapCircleAll(rb.position, separationRadius);
 
         foreach (Collider2D other in nearby)
         {
-            if (other.attachedRigidbody == rb || !other.TryGetComponent(out EnemyBase _)) continue;
+            // skip myself and anything that isn't an enemy
+            if (other.attachedRigidbody == rb) continue;
+            if (other.GetComponent<EnemyBase>() == null) continue;
 
-            // Closer neighbours push harder
+            // closer enemies push harder
             Vector2 away = rb.position - other.attachedRigidbody.position;
             push += away.normalized * Mathf.Clamp01(1f - away.magnitude / separationRadius);
         }
 
-        // Separation changes direction but never makes an enemy faster
+        // pushing can change an enemy's direction but never makes it faster
         float maxSpeed = Mathf.Max(moveSpeed, rb.linearVelocity.magnitude);
-        rb.linearVelocity = Vector2.ClampMagnitude(
-            rb.linearVelocity + push * separationStrength, maxSpeed);
+        rb.linearVelocity = Vector2.ClampMagnitude(rb.linearVelocity + push * separationStrength, maxSpeed);
     }
 
     public void TakeDamage(float damage)
@@ -79,17 +80,33 @@ public abstract class EnemyBase : MonoBehaviour
         if (currentHealth <= 0 || damage <= 0) return;
 
         currentHealth = Mathf.Max(0, currentHealth - damage);
-        if (currentHealth <= 0) Die();
+        if (currentHealth <= 0)
+        {
+            Die();
+        }
     }
 
-    protected virtual void Die() => Destroy(gameObject);
-
-    protected void OnCollisionEnter2D(Collision2D collision) => DamagePlayer(collision);
-    protected void OnCollisionStay2D(Collision2D collision) => DamagePlayer(collision);
-
-    private void DamagePlayer(Collision2D collision)
+    void Die()
     {
-        PlayerHealth health = collision.gameObject.GetComponentInParent<PlayerHealth>();
-        if (health != null) health.TakeDamage(contactDamage);
+        Destroy(gameObject);
+    }
+
+    void OnCollisionEnter2D(Collision2D collision)
+    {
+        DamagePlayer(collision);
+    }
+
+    void OnCollisionStay2D(Collision2D collision)
+    {
+        DamagePlayer(collision);
+    }
+
+    void DamagePlayer(Collision2D collision)
+    {
+        PlayerHealth health = collision.gameObject.GetComponent<PlayerHealth>();
+        if (health != null)
+        {
+            health.TakeDamage(contactDamage);
+        }
     }
 }

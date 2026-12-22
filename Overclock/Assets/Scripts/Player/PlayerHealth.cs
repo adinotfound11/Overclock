@@ -13,6 +13,12 @@ public class PlayerHealth : MonoBehaviour
         currentHealth = maxHealth;
     }
 
+    // the player takes no damage for this many seconds (used when dashing)
+    public void GrantInvulnerability(float seconds)
+    {
+        nextDamageTime = Mathf.Max(nextDamageTime, Time.time + seconds);
+    }
+
     public void TakeDamage(float damage)
     {
         if (damage <= 0 || currentHealth <= 0 || Time.time < nextDamageTime) return;

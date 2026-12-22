@@ -151,7 +151,7 @@ MonoBehaviour:
   gridWidth: 50
   gridHeight: 50
   cellSize: 1
-  lineWidth: 0.041666668
+  lineWidth: 0.083333336
   gridColor: {r: 0.106, g: 0.145, b: 0.231, a: 1}
   lineMaterial: {fileID: 2100000, guid: ec0b3619a57d84e778ad0e5078fc7e1a, type: 2}
 --- !u!4 &10652367
@@ -262,15 +262,16 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 12fa5998735eb4950b03ee287b4acead, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EnemySpawner
-  enemies:
-  - prefab: {fileID: 7230162529150842242, guid: a58c39d818f994008a0f49e17751e1c9, type: 3}
-    weight: 4
-  - prefab: {fileID: 8605907435947123079, guid: a7f0f5a93576c4bf19916f27235ec4bb, type: 3}
-    weight: 2
-  - prefab: {fileID: 7285435266420274522, guid: 43e4c6ba3feaf42cbbbb580da23f0883, type: 3}
-    weight: 2
-  - prefab: {fileID: 1825462089482085417, guid: 7407c4da849484b72a47fa9258c02a13, type: 3}
-    weight: 1
+  enemyPrefabs:
+  - {fileID: 2861844646833955111, guid: a58c39d818f994008a0f49e17751e1c9, type: 3}
+  - {fileID: 2861844646833955111, guid: a58c39d818f994008a0f49e17751e1c9, type: 3}
+  - {fileID: 2861844646833955111, guid: a58c39d818f994008a0f49e17751e1c9, type: 3}
+  - {fileID: 2861844646833955111, guid: a58c39d818f994008a0f49e17751e1c9, type: 3}
+  - {fileID: 7743005913680818080, guid: a7f0f5a93576c4bf19916f27235ec4bb, type: 3}
+  - {fileID: 7743005913680818080, guid: a7f0f5a93576c4bf19916f27235ec4bb, type: 3}
+  - {fileID: 842701328348084742, guid: 43e4c6ba3feaf42cbbbb580da23f0883, type: 3}
+  - {fileID: 842701328348084742, guid: 43e4c6ba3feaf42cbbbb580da23f0883, type: 3}
+  - {fileID: 8045465823865703063, guid: 7407c4da849484b72a47fa9258c02a13, type: 3}
   spawnInterval: 1.5
   maxAlive: 30
   spawnMargin: 1
@@ -303,6 +304,7 @@ GameObject:
   - component: {fileID: 1734801019}
   - component: {fileID: 1734801018}
   - component: {fileID: 1734801023}
+  - component: {fileID: 1734801024}
   m_Layer: 0
   m_Name: Player
   m_TagString: Player
@@ -368,10 +370,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2c1d7f7598be342159a2facef92926b5, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerMovement
-  moveSpeed: 5
-  dashSpeed: 15
-  dashDuration: 0.2
-  dashCooldown: 1.5
+  moveSpeed: 7
+  acceleration: 120
+  dashSpeed: 22
+  dashDuration: 0.15
+  dashCooldown: 0.6
 --- !u!50 &1734801020
 Rigidbody2D:
   serializedVersion: 5
@@ -489,6 +492,20 @@ MonoBehaviour:
   maxHealth: 100
   currentHealth: 0
   invulnerabilityTime: 0.75
+--- !u!114 &1734801024
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1734801017}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d36be560ac9304247828a81e9cb79b46, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::DashTrail
+  interval: 0.02
+  fadeTime: 0.2
 --- !u!1 &1780712327
 GameObject:
   m_ObjectHideFlags: 0
@@ -591,9 +608,9 @@ Camera:
   m_NormalizedViewPortRect:
     serializedVersion: 2
     x: 0
-    y: 0.0014306152
-    width: 0.9992395
-    height: 0.99570817
+    y: 0
+    width: 1
+    height: 1
   near clip plane: 0.3
   far clip plane: 1000
   field of view: 60
@@ -687,6 +704,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::CameraFollow
   player: {fileID: 1734801022}
   smoothTime: 0.15
+  maxLookAhead: 1.5
 --- !u!114 &1780712334
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -696,21 +714,11 @@ MonoBehaviour:
   m_GameObject: {fileID: 1780712327}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: c88f5cead0c0b2a4eb05b5900433f8d1, type: 3}
+  m_Script: {fileID: 11500000, guid: 109641e81e91147328364fe8b0f31e8c, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Unity.RenderPipelines.Universal.2D.Runtime::UnityEngine.Rendering.Universal.PixelPerfectCamera
-  m_ComponentVersion: 1
-  m_AssetsPPU: 24
-  m_RefResolutionX: 384
-  m_RefResolutionY: 216
-  m_CropFrame: 0
-  m_GridSnapping: 2
-  m_FilterMode: 0
-  m_UpscaleRT: 0
-  m_PixelSnapping: 0
-  m_CropFrameX: 0
-  m_CropFrameY: 0
-  m_StretchFill: 0
+  m_EditorClassIdentifier: Assembly-CSharp::PixelCamera
+  pixelsPerUnit: 12
+  viewHeight: 108
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0

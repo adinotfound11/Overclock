@@ -2,17 +2,31 @@ using UnityEngine;
 
 public class ArenaGrid : MonoBehaviour
 {
-    public int gridWidth = 50000000;
-    public int gridHeight = 500000000;
+    public int gridWidth = 50;
+    public int gridHeight = 50;
     public float cellSize = 1f;
     public float lineWidth = 0.02f;
 
     public Color gridColor = new Color(0.106f, 0.145f, 0.231f);
     public Material lineMaterial;
 
+    private Transform cam;
+
     void Start()
     {
+        cam = Camera.main.transform;
         GenerateGrid();
+    }
+
+    // The grid is only drawn around the camera. It follows the camera in steps of whole
+    // cells, so the lines never seem to move and the grid looks like it goes on forever.
+    void LateUpdate()
+    {
+        transform.position = new Vector3(
+            Mathf.Round(cam.position.x / cellSize) * cellSize,
+            Mathf.Round(cam.position.y / cellSize) * cellSize,
+            transform.position.z
+        );
     }
 
     void GenerateGrid()

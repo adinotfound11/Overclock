@@ -1,6 +1,5 @@
 using UnityEngine;
 
-[RequireComponent(typeof(Rigidbody2D))]
 public class EnemyProjectile : MonoBehaviour
 {
     public float speed = 5f;
@@ -20,7 +19,7 @@ public class EnemyProjectile : MonoBehaviour
     {
         if (hasHit) return;
 
-        PlayerHealth health = collision.GetComponentInParent<PlayerHealth>();
+        PlayerHealth health = collision.GetComponent<PlayerHealth>();
         if (health == null) return;
 
         hasHit = true;

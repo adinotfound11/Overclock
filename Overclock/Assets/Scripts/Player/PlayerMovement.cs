@@ -2,56 +2,72 @@ using UnityEngine;
 
 public class PlayerMovement : MonoBehaviour
 {
-    [Header("Movement")]
-    public float moveSpeed = 5f;
+    public float moveSpeed = 7f;
+    public float acceleration = 120f; // bigger number = snappier starts and stops
 
-    [Header("Dash")]
-    public float dashSpeed = 15f;
-    public float dashDuration = 0.2f;
-    public float dashCooldown = 1.5f;
+    public float dashSpeed = 22f;
+    public float dashDuration = 0.15f;
+    public float dashCooldown = 0.6f;
 
     private Rigidbody2D rb;
-    private Vector2 movement;
+    private PlayerHealth health;
+    private Vector2 moveInput;
     private Vector2 dashDirection;
 
     private float dashTimer;
     private float cooldownTimer;
+    private float dashPressedTimer;
 
     void Start()
     {
         rb = GetComponent<Rigidbody2D>();
+        health = GetComponent<PlayerHealth>();
     }
 
     void Update()
     {
-        movement.x = Input.GetAxisRaw("Horizontal");
-        movement.y = Input.GetAxisRaw("Vertical");
-        movement = movement.normalized;
+        moveInput.x = Input.GetAxisRaw("Horizontal");
+        moveInput.y = Input.GetAxisRaw("Vertical");
+        moveInput = moveInput.normalized;
 
-        dashTimer -= Time.deltaTime;
-        cooldownTimer -= Time.deltaTime;
-
-        if (Input.GetKeyDown(KeyCode.LeftShift) &&
-            cooldownTimer <= 0 &&
-            dashTimer <= 0 &&
-            movement != Vector2.zero)
+        // remember the dash button for a moment, so pressing it a bit early still works
+        if (Input.GetKeyDown(KeyCode.LeftShift))
         {
-            dashDirection = movement;
-
-            dashTimer = dashDuration;
-            cooldownTimer = dashDuration + dashCooldown;
+            dashPressedTimer = 0.15f;
         }
     }
 
     void FixedUpdate()
     {
-        if (dashTimer > 0)
+        // start a dash
+        if (dashPressedTimer > 0 && cooldownTimer <= 0 && moveInput != Vector2.zero)
+        {
+            dashDirection = moveInput;
+            dashTimer = dashDuration;
+            cooldownTimer = dashDuration + dashCooldown;
+            dashPressedTimer = 0;
+            health.GrantInvulnerability(dashDuration);
+        }
+
+        if (IsDashing())
         {
             rb.linearVelocity = dashDirection * dashSpeed;
         }
         else
         {
-            rb.linearVelocity = movement * moveSpeed;
+            // speed up or slow down a little each step, and never go faster than moveSpeed
+            Vector2 velocity = Vector2.ClampMagnitude(rb.linearVelocity, moveSpeed);
+            Vector2 targetVelocity = moveInput * moveSpeed;
+            rb.linearVelocity = Vector2.MoveTowards(velocity, targetVelocity, acceleration * Time.fixedDeltaTime);
         }
+
+        dashTimer -= Time.fixedDeltaTime;
+        cooldownTimer -= Time.fixedDeltaTime;
+        dashPressedTimer -= Time.fixedDeltaTime;
+    }
+
+    public bool IsDashing()
+    {
+        return dashTimer > 0;
     }
 }
