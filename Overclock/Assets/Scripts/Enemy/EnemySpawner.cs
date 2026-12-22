@@ -1,9 +1,16 @@
 using UnityEngine;
 
+[System.Serializable]
+public class EnemySpawnEntry
+{
+    public EnemyBase prefab;
+    public float weight = 1f; // higher = spawns more often
+}
+
 public class EnemySpawner : MonoBehaviour
 {
     [Header("Enemies")]
-    public EnemyBase[] enemyPrefabs;
+    public EnemySpawnEntry[] enemies;
 
     [Header("Spawning")]
     public float spawnInterval = 1.5f;
@@ -24,7 +31,7 @@ public class EnemySpawner : MonoBehaviour
 
     void Update()
     {
-        if (player == null || enemyPrefabs.Length == 0) return;
+        if (player == null || enemies.Length == 0) return;
 
         spawnTimer -= Time.deltaTime;
 
@@ -37,8 +44,23 @@ public class EnemySpawner : MonoBehaviour
 
     void SpawnEnemy()
     {
-        EnemyBase prefab = enemyPrefabs[Random.Range(0, enemyPrefabs.Length)];
-        Instantiate(prefab, GetSpawnPosition(), Quaternion.identity, transform);
+        Instantiate(PickEnemy(), GetSpawnPosition(), Quaternion.identity, transform);
+    }
+
+    // Weighted random pick: an enemy with weight 4 is twice as likely as one with weight 2
+    EnemyBase PickEnemy()
+    {
+        float totalWeight = 0f;
+        foreach (EnemySpawnEntry entry in enemies) totalWeight += entry.weight;
+
+        float roll = Random.Range(0f, totalWeight);
+        foreach (EnemySpawnEntry entry in enemies)
+        {
+            if (roll < entry.weight) return entry.prefab;
+            roll -= entry.weight;
+        }
+
+        return enemies[enemies.Length - 1].prefab;
     }
 
     // Random point on a rectangle just outside the camera view

@@ -151,7 +151,7 @@ MonoBehaviour:
   gridWidth: 50
   gridHeight: 50
   cellSize: 1
-  lineWidth: 0.02
+  lineWidth: 0.041666668
   gridColor: {r: 0.106, g: 0.145, b: 0.231, a: 1}
   lineMaterial: {fileID: 2100000, guid: ec0b3619a57d84e778ad0e5078fc7e1a, type: 2}
 --- !u!4 &10652367
@@ -184,6 +184,55 @@ MonoScript:
   m_ClassName: UniversalAdditionalCameraData
   m_Namespace: UnityEngine.Rendering.Universal
   m_AssemblyName: Unity.RenderPipelines.Universal.Runtime
+--- !u!1 &389443722
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 389443724}
+  - component: {fileID: 389443723}
+  m_Layer: 0
+  m_Name: Global Volume
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &389443723
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 389443722}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 172515602e62fb746b5d573b38a5fe58, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.RenderPipelines.Core.Runtime::UnityEngine.Rendering.Volume
+  m_IsGlobal: 1
+  priority: 0
+  blendDistance: 0
+  weight: 1
+  sharedProfile: {fileID: 11400000, guid: 56b86fdf896b4413bac7214c51308360, type: 2}
+--- !u!4 &389443724
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 389443722}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &843329388
 GameObject:
   m_ObjectHideFlags: 0
@@ -213,8 +262,15 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 12fa5998735eb4950b03ee287b4acead, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EnemySpawner
-  enemyPrefabs:
-  - {fileID: 7230162529150842242, guid: a58c39d818f994008a0f49e17751e1c9, type: 3}
+  enemies:
+  - prefab: {fileID: 7230162529150842242, guid: a58c39d818f994008a0f49e17751e1c9, type: 3}
+    weight: 4
+  - prefab: {fileID: 8605907435947123079, guid: a7f0f5a93576c4bf19916f27235ec4bb, type: 3}
+    weight: 2
+  - prefab: {fileID: 7285435266420274522, guid: 43e4c6ba3feaf42cbbbb580da23f0883, type: 3}
+    weight: 2
+  - prefab: {fileID: 1825462089482085417, guid: 7407c4da849484b72a47fa9258c02a13, type: 3}
+    weight: 1
   spawnInterval: 1.5
   maxAlive: 30
   spawnMargin: 1
@@ -328,7 +384,7 @@ Rigidbody2D:
   m_Simulated: 1
   m_UseFullKinematicContacts: 0
   m_UseAutoMass: 0
-  m_Mass: 0.0001
+  m_Mass: 10
   m_LinearDamping: 0
   m_AngularDamping: 0.05
   m_GravityScale: 0
@@ -447,6 +503,7 @@ GameObject:
   - component: {fileID: 1780712328}
   - component: {fileID: 1780712332}
   - component: {fileID: 1780712333}
+  - component: {fileID: 1780712334}
   m_Layer: 0
   m_Name: Main Camera
   m_TagString: MainCamera
@@ -477,7 +534,7 @@ MonoBehaviour:
     m_Bits: 1
   m_VolumeTrigger: {fileID: 0}
   m_VolumeFrameworkUpdateModeOption: 2
-  m_RenderPostProcessing: 0
+  m_RenderPostProcessing: 1
   m_Antialiasing: 0
   m_AntialiasingQuality: 2
   m_StopNaN: 0
@@ -534,14 +591,14 @@ Camera:
   m_NormalizedViewPortRect:
     serializedVersion: 2
     x: 0
-    y: 0
-    width: 1
-    height: 1
+    y: 0.0014306152
+    width: 0.9992395
+    height: 0.99570817
   near clip plane: 0.3
   far clip plane: 1000
   field of view: 60
   orthographic: 1
-  orthographic size: 4.35
+  orthographic size: 4.8333335
   m_Depth: -1
   m_CullingMask:
     serializedVersion: 2
@@ -630,6 +687,30 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::CameraFollow
   player: {fileID: 1734801022}
   smoothTime: 0.15
+--- !u!114 &1780712334
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1780712327}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c88f5cead0c0b2a4eb05b5900433f8d1, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.RenderPipelines.Universal.2D.Runtime::UnityEngine.Rendering.Universal.PixelPerfectCamera
+  m_ComponentVersion: 1
+  m_AssetsPPU: 24
+  m_RefResolutionX: 384
+  m_RefResolutionY: 216
+  m_CropFrame: 0
+  m_GridSnapping: 2
+  m_FilterMode: 0
+  m_UpscaleRT: 0
+  m_PixelSnapping: 0
+  m_CropFrameX: 0
+  m_CropFrameY: 0
+  m_StretchFill: 0
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0
@@ -638,3 +719,4 @@ SceneRoots:
   - {fileID: 1734801022}
   - {fileID: 10652367}
   - {fileID: 843329390}
+  - {fileID: 389443724}

@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 [RequireComponent(typeof(Rigidbody2D))]
@@ -7,6 +8,12 @@ public abstract class EnemyBase : MonoBehaviour
     public float moveSpeed = 2f;
     public float maxHealth = 30f;
     public float contactDamage = 10f;
+
+    [Header("Separation")]
+    public float separationRadius = 1.5f;
+    public float separationStrength = 6f;
+
+    private static readonly List<Collider2D> nearby = new List<Collider2D>();
 
     protected float currentHealth;
     protected Transform player;
@@ -33,6 +40,7 @@ public abstract class EnemyBase : MonoBehaviour
         }
 
         UpdateAI();
+        ApplySeparation();
     }
 
     // Override this to give an enemy its own behaviour (Runner, Shooter, ...)
@@ -42,6 +50,28 @@ public abstract class EnemyBase : MonoBehaviour
     {
         Vector2 direction = (player.position - transform.position).normalized;
         rb.linearVelocity = direction * moveSpeed;
+    }
+
+    // Steers away from nearby enemies so a swarm spreads out instead of clumping
+    private void ApplySeparation()
+    {
+        Vector2 push = Vector2.zero;
+        ContactFilter2D solidOnly = new ContactFilter2D { useTriggers = false };
+        Physics2D.OverlapCircle(rb.position, separationRadius, solidOnly, nearby);
+
+        foreach (Collider2D other in nearby)
+        {
+            if (other.attachedRigidbody == rb || !other.TryGetComponent(out EnemyBase _)) continue;
+
+            // Closer neighbours push harder
+            Vector2 away = rb.position - other.attachedRigidbody.position;
+            push += away.normalized * Mathf.Clamp01(1f - away.magnitude / separationRadius);
+        }
+
+        // Separation changes direction but never makes an enemy faster
+        float maxSpeed = Mathf.Max(moveSpeed, rb.linearVelocity.magnitude);
+        rb.linearVelocity = Vector2.ClampMagnitude(
+            rb.linearVelocity + push * separationStrength, maxSpeed);
     }
 
     public void TakeDamage(float damage)
