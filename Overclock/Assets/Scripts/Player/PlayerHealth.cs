@@ -50,6 +50,7 @@ public class PlayerHealth : MonoBehaviour
         Invoke("StopFlash", 0.1f);
         Camera.main.GetComponent<CameraFollow>().Shake(0.15f, 0.25f);
         Camera.main.GetComponent<RetroScreen>().Glitch();
+        SoundManager.instance.PlayPlayerHurt();
 
         if (currentHealth <= 0) Destroy(gameObject);
     }

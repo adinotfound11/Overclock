@@ -93,6 +93,7 @@ public abstract class EnemyBase : MonoBehaviour
         GameManager.instance.kills++;
         GameManager.instance.waveKills++;
         Instantiate(deathEffect, transform.position, Quaternion.identity);
+        SoundManager.instance.PlayEnemyDeath();
         XPOrb orb = Instantiate(xpOrb, transform.position, Quaternion.identity);
         orb.value = xpValue;
         Destroy(gameObject);

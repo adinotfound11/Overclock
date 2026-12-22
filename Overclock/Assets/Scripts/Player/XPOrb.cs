@@ -22,6 +22,7 @@ public class XPOrb : MonoBehaviour
         if (distance < pickupRadius)
         {
             player.AddXP(value);
+            SoundManager.instance.PlayPickup();
             Destroy(gameObject);
         }
         else if (distance < magnetRadius)

@@ -8975,6 +8975,62 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1337939534}
   m_CullTransparentMesh: 1
+--- !u!1 &1359031063
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1359031065}
+  - component: {fileID: 1359031064}
+  m_Layer: 0
+  m_Name: Sound Manager
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1359031064
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1359031063}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4be7e24e5d6bb4c96b1223bd8f3acbf5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SoundManager
+  shootSound: {fileID: 8300000, guid: ed695d9016aff4263a9dbdc6765fd694, type: 3}
+  enemyDeathSound: {fileID: 8300000, guid: d1e8dea5b91ff464d8c0471f38747c97, type: 3}
+  playerHurtSound: {fileID: 8300000, guid: cf5da6a0434b94c59975428dc0625df2, type: 3}
+  pickupSound: {fileID: 8300000, guid: f0b22013b1bc44cb7b79efa16309ae46, type: 3}
+  selectSound: {fileID: 8300000, guid: 205d226f057c8456d917b4b9e25a1e50, type: 3}
+  shootVolume: 0.15
+  enemyDeathVolume: 0.3
+  playerHurtVolume: 0.7
+  pickupVolume: 0.25
+  selectVolume: 0.5
+  overheatVolume: 0.6
+  minTimeBetween: 0.05
+--- !u!4 &1359031065
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1359031063}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1387161782
 GameObject:
   m_ObjectHideFlags: 0
@@ -11264,5 +11320,6 @@ SceneRoots:
   - {fileID: 843329390}
   - {fileID: 389443724}
   - {fileID: 823911317}
+  - {fileID: 1359031065}
   - {fileID: 650235962}
   - {fileID: 423237731}

@@ -37,6 +37,7 @@ public class PlayerWeapon : MonoBehaviour
             bullet.pierce = pierce;
             bullet.Launch(Quaternion.Euler(0, 0, angle) * direction);
         }
+        SoundManager.instance.PlayShoot();
         shotTimer = shotInterval;
     }
 

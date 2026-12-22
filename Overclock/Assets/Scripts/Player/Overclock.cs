@@ -40,11 +40,12 @@ public class Overclock : MonoBehaviour
         }
         heat = Mathf.Clamp(heat, 0, maxHeat);
 
-        if (heat >= maxHeat)
+        if (heat >= maxHeat && !overheated)
         {
             overheated = true;
             waitForRelease = true;
             active = false;
+            SoundManager.instance.PlayOverheat();
         }
         if (overheated && heat <= unlockHeat) overheated = false;
     }

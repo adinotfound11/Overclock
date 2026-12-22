@@ -84,6 +84,7 @@ public class UpgradeManager : MonoBehaviour
         }
 
         upgradeScreen.SetActive(true);
+        SoundManager.instance.PlayLevelUp();
         Time.timeScale = 0;
         openTime = Time.unscaledTime;
     }
@@ -104,6 +105,7 @@ public class UpgradeManager : MonoBehaviour
         if (upgrade == 5) playerWeapon.pierce = picks[5];
         if (upgrade == 6) overclock.coolPerSecond = baseCooling * (1 + 0.2f * picks[6]);
 
+        SoundManager.instance.PlaySelect();
         EventSystem.current.SetSelectedGameObject(null);
         upgradeScreen.SetActive(false);
         Time.timeScale = 1;
