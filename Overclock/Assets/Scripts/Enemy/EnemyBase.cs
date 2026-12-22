@@ -1,6 +1,5 @@
 using UnityEngine;
 
-// code that every enemy shares: walking to the player, spreading out, taking damage and dying
 public abstract class EnemyBase : MonoBehaviour
 {
     public float moveSpeed = 2f;
@@ -44,7 +43,6 @@ public abstract class EnemyBase : MonoBehaviour
         PushAwayFromOtherEnemies();
     }
 
-    // enemy types can change this to move their own way
     protected virtual void UpdateAI()
     {
         MoveTowardsPlayer();
@@ -55,7 +53,6 @@ public abstract class EnemyBase : MonoBehaviour
         rb.linearVelocity = (player.position - transform.position).normalized * moveSpeed;
     }
 
-    // stops enemies from clumping together, closer ones push harder
     void PushAwayFromOtherEnemies()
     {
         Vector2 push = Vector2.zero;
@@ -66,7 +63,6 @@ public abstract class EnemyBase : MonoBehaviour
             push += away.normalized * Mathf.Clamp01(1 - away.magnitude / separationRadius);
         }
 
-        // pushing can turn an enemy but never makes it faster
         float maxSpeed = Mathf.Max(moveSpeed, rb.linearVelocity.magnitude);
         rb.linearVelocity = Vector2.ClampMagnitude(rb.linearVelocity + push * separationStrength, maxSpeed);
     }

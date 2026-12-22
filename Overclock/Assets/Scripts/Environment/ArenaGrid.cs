@@ -1,12 +1,11 @@
 using UnityEngine;
 
-// draws grid lines around the camera, and follows it so the grid looks endless
 public class ArenaGrid : MonoBehaviour
 {
     public int gridSize = 50;
     public float cellSize = 1f;
     public float lineWidth = 0.02f;
-    public int majorLineEvery = 4; // every 4th line is a bit brighter
+    public int majorLineEvery = 4;
     public Color gridColor = new Color(0.08f, 0.11f, 0.18f);
     public Color majorLineColor = new Color(0.11f, 0.15f, 0.26f);
     public Material lineMaterial;
@@ -29,7 +28,6 @@ public class ArenaGrid : MonoBehaviour
 
     void LateUpdate()
     {
-        // move in steps as big as the gap between bright lines, so the lines never seem to move
         float step = cellSize * majorLineEvery;
         float x = Mathf.Round(cam.position.x / step) * step;
         float y = Mathf.Round(cam.position.y / step) * step;

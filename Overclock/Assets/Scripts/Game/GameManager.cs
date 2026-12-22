@@ -5,7 +5,6 @@ public class GameManager : MonoBehaviour
 {
     public static GameManager instance;
 
-    // kills needed to clear each wave, clearing the last one wins the game
     public int[] killsToEndWave = { 25, 40, 60, 80, 100 };
 
     public float timer;
@@ -36,7 +35,6 @@ public class GameManager : MonoBehaviour
             return;
         }
 
-        // check for death first, so dying on the same frame as the last kill is still a loss
         if (playerHealth == null || playerHealth.currentHealth <= 0)
         {
             EndRun(false);
@@ -53,7 +51,7 @@ public class GameManager : MonoBehaviour
         }
         else if (waveKills >= needed)
         {
-            waveKills -= needed; // extra kills count for the next wave
+            waveKills -= needed;
             wave++;
         }
     }
@@ -62,7 +60,7 @@ public class GameManager : MonoBehaviour
     {
         gameOver = true;
         playerWon = won;
-        Time.timeScale = 0; // freezes everything
+        Time.timeScale = 0;
     }
 
     public void Restart()

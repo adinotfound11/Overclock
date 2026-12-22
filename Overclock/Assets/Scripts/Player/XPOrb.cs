@@ -1,6 +1,5 @@
 using UnityEngine;
 
-// dropped by enemies, flies to the player when they get close and gives xp
 public class XPOrb : MonoBehaviour
 {
     public int value = 1;

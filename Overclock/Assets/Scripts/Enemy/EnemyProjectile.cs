@@ -1,6 +1,5 @@
 using UnityEngine;
 
-// the shooter's bullet, it hurts the player and disappears
 public class EnemyProjectile : MonoBehaviour
 {
     public float speed = 8f;

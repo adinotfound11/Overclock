@@ -22,8 +22,6 @@ public class PlayerHealth : MonoBehaviour
 
     void Update()
     {
-        // blink on and off while we can't be hurt after a hit
-        // (unscaled time, so it still ends if the game freezes at the end)
         float timeSinceHit = Time.unscaledTime - hitTime;
         if (timeSinceHit < invulnerabilityTime)
         {
@@ -35,7 +33,6 @@ public class PlayerHealth : MonoBehaviour
         }
     }
 
-    // no damage for this many seconds (used when dashing)
     public void GrantInvulnerability(float seconds)
     {
         nextDamageTime = Mathf.Max(nextDamageTime, Time.time + seconds);
@@ -49,7 +46,6 @@ public class PlayerHealth : MonoBehaviour
         nextDamageTime = Time.time + invulnerabilityTime;
         hitTime = Time.unscaledTime;
 
-        // flash white, shake the camera and glitch the screen
         sprite.sharedMaterial = flashMaterial;
         Invoke("StopFlash", 0.1f);
         Camera.main.GetComponent<CameraFollow>().Shake(0.15f, 0.25f);

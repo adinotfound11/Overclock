@@ -1,6 +1,5 @@
 using UnityEngine;
 
-// keeps its distance from the player and shoots at them
 public class EnemyShooter : EnemyBase
 {
     public float attackRange = 6f;

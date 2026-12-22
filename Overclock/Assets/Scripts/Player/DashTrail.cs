@@ -1,25 +1,29 @@
 using System.Collections;
 using UnityEngine;
 
-// leaves fading copies of the player behind while dashing
 public class DashTrail : MonoBehaviour
 {
-    public float interval = 0.02f; // seconds between copies
+    public float interval = 0.02f;
     public float fadeTime = 0.2f;
 
     private PlayerMovement movement;
+    private Overclock overclock;
     private SpriteRenderer sprite;
+    private Rigidbody2D rb;
     private float nextCopyTime;
 
     void Start()
     {
         movement = GetComponent<PlayerMovement>();
+        overclock = GetComponent<Overclock>();
         sprite = GetComponent<SpriteRenderer>();
+        rb = GetComponent<Rigidbody2D>();
     }
 
     void LateUpdate()
     {
-        if (movement.IsDashing() && Time.time >= nextCopyTime)
+        bool boosting = overclock.IsActive() && rb.linearVelocity.magnitude > 1;
+        if ((movement.IsDashing() || boosting) && Time.time >= nextCopyTime)
         {
             StartCoroutine(FadingCopy());
             nextCopyTime = Time.time + interval;

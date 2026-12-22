@@ -3,32 +3,32 @@ using UnityEngine.UI;
 
 public class UIManager : MonoBehaviour
 {
-    // (these still keep their last numbers after the player is destroyed)
     public PlayerHealth playerHealth;
     public PlayerExperience playerExperience;
+    public Overclock overclock;
     public CanvasScaler canvasScaler;
 
-    // top bar
     public Image healthBarFill;
-    public Image healthBarLag; // white part that slowly shrinks after a hit
+    public Image healthBarLag;
     public Image heartIcon;
     public Text hpText;
     public Text timerText;
     public Text waveText;
     public Text killsText;
 
-    // xp bar
+    public Image heatBarFill;
+    public Image heatIcon;
+    public Text heatText;
+
     public Image xpBarFill;
     public Text levelText;
     public Text xpText;
 
-    // the big "WAVE 2" message
     public CanvasGroup waveBanner;
     public Text waveBannerTitle;
     public Text waveBannerMessage;
     public string[] waveMessages = { "Enemies incoming", "Runners incoming", "Tanks incoming", "Shooters incoming", "Final wave" };
 
-    // end screen
     public GameObject resultsScreen;
     public Text resultsTitle;
     public Text resultsTime;
@@ -37,6 +37,7 @@ public class UIManager : MonoBehaviour
     public Text resultsLevel;
 
     public Color healthyColor = new Color(0f, 0.96f, 1f);
+    public Color coolColor = new Color(0.9f, 0.92f, 0.96f);
     public Color hurtColor = new Color(1f, 0.72f, 0f);
     public Color dangerColor = new Color(1f, 0.13f, 0.43f);
     public Color victoryColor = new Color(0.22f, 1f, 0.53f);
@@ -56,10 +57,8 @@ public class UIManager : MonoBehaviour
         int killsNeeded = game.killsToEndWave[game.wave - 1];
         int xpNeeded = playerExperience.XPNeeded();
 
-        // the UI is about 216 pixels tall, scaled up by a whole number so it stays sharp
         canvasScaler.scaleFactor = Mathf.Max(1, Mathf.Min(Screen.height / 216, Screen.width / 320));
 
-        // health bar: cyan, amber when below half, pink when below a quarter
         float health = playerHealth.currentHealth / playerHealth.maxHealth;
         Color color = healthyColor;
         if (health <= 0.5f) color = hurtColor;
@@ -73,6 +72,21 @@ public class UIManager : MonoBehaviour
         healthBarLag.fillAmount = WholePixels(healthBarLag, lagAmount);
 
         hpText.text = Mathf.CeilToInt(playerHealth.currentHealth).ToString();
+
+        float heat = overclock.heat / overclock.maxHeat;
+        Color heatColor = coolColor;
+        if (heat > 0.7f) heatColor = hurtColor;
+        heatText.text = Mathf.FloorToInt(heat * 100) + "%";
+        if (overclock.overheated)
+        {
+            heatText.text = "HOT";
+            heatColor = hurtColor;
+            if ((int)(Time.unscaledTime * 6) % 2 == 0) heatColor = dangerColor;
+        }
+        heatBarFill.color = heatColor;
+        heatIcon.color = heatColor;
+        heatBarFill.fillAmount = WholePixels(heatBarFill, heat);
+
         timerText.text = FormatTime(game.timer);
         waveText.text = "WAVE " + game.wave + "/" + game.killsToEndWave.Length;
         killsText.text = game.waveKills + "/" + killsNeeded;
@@ -80,7 +94,6 @@ public class UIManager : MonoBehaviour
         levelText.text = "LV " + playerExperience.level;
         xpText.text = playerExperience.xp + "/" + xpNeeded;
 
-        // "WAVE 2" shows for 3 seconds and fades out at the end
         if (game.wave != shownWave)
         {
             shownWave = game.wave;
@@ -105,20 +118,17 @@ public class UIManager : MonoBehaviour
             resultsLevel.text = playerExperience.level.ToString();
         }
 
-        // the wave message is hidden while the game is paused (upgrade screen) or over
         bannerTimer -= Time.deltaTime;
         waveBanner.alpha = Mathf.Clamp01(bannerTimer);
         if (Time.timeScale == 0) waveBanner.alpha = 0;
     }
 
-    // rounds a bar up to whole pixels so its edge never looks blurry
     float WholePixels(Image bar, float amount)
     {
         float width = bar.rectTransform.rect.width;
         return Mathf.Ceil(amount * width) / width;
     }
 
-    // turns 168 seconds into "02:48"
     string FormatTime(float seconds)
     {
         int minutes = (int)seconds / 60;

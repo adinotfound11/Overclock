@@ -1,6 +1,5 @@
 using UnityEngine;
 
-// walks at the player, and every few seconds charges straight at them
 public class EnemyRunner : EnemyBase
 {
     public float chargeSpeed = 14f;

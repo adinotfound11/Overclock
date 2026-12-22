@@ -7,8 +7,6 @@ public class EnemySpawner : MonoBehaviour
     public GameObject tankPrefab;
     public GameObject shooterPrefab;
 
-    // one number per wave: seconds between spawns, and the chance (out of 100) of each enemy
-    // (whatever chance is left over is for shooters)
     public float[] spawnIntervals = { 0.6f, 0.5f, 0.4f, 0.3f, 0.25f };
     public int[] chaserChance = { 100, 70, 60, 45, 35 };
     public int[] runnerChance = { 0, 30, 25, 25, 30 };
@@ -32,7 +30,6 @@ public class EnemySpawner : MonoBehaviour
     {
         if (player == null || GameManager.instance.gameOver) return;
 
-        // enemies are children of the spawner, so childCount is how many are alive
         spawnTimer -= Time.deltaTime;
         if (spawnTimer > 0 || transform.childCount >= maxAlive) return;
 
@@ -45,7 +42,6 @@ public class EnemySpawner : MonoBehaviour
         else if (roll < chaserChance[wave] + runnerChance[wave]) prefab = runnerPrefab;
         else if (roll < chaserChance[wave] + runnerChance[wave] + tankChance[wave]) prefab = tankPrefab;
 
-        // try a few random spots around the player and use the first one that is off screen
         for (int i = 0; i < 12; i++)
         {
             Vector2 direction = Random.insideUnitCircle.normalized;
