@@ -1,5 +1,6 @@
 using UnityEngine;
 
+// walks at the player, and every few seconds charges straight at them
 public class EnemyRunner : EnemyBase
 {
     public float chargeSpeed = 14f;
@@ -10,13 +11,6 @@ public class EnemyRunner : EnemyBase
     private float cooldown;
     private Vector2 chargeDirection;
 
-    void Reset()
-    {
-        moveSpeed = 5f;
-        maxHealth = 15f;
-        contactDamage = 15f;
-    }
-
     protected override void Start()
     {
         base.Start();
@@ -25,24 +19,22 @@ public class EnemyRunner : EnemyBase
 
     protected override void UpdateAI()
     {
-        if (chargeTimer > 0)
-        {
-            rb.linearVelocity = chargeDirection * chargeSpeed;
-            chargeTimer -= Time.fixedDeltaTime;
-            return;
-        }
-
         cooldown -= Time.fixedDeltaTime;
         if (cooldown <= 0)
         {
             chargeDirection = (player.position - transform.position).normalized;
             chargeTimer = chargeDuration;
-            cooldown = chargeInterval;
-            rb.linearVelocity = chargeDirection * chargeSpeed;
-            chargeTimer -= Time.fixedDeltaTime;
-            return;
+            cooldown = chargeDuration + chargeInterval;
         }
 
-        MoveTowardsPlayer();
+        if (chargeTimer > 0)
+        {
+            rb.linearVelocity = chargeDirection * chargeSpeed;
+        }
+        else
+        {
+            MoveTowardsPlayer();
+        }
+        chargeTimer -= Time.fixedDeltaTime;
     }
 }

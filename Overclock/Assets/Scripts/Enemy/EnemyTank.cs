@@ -1,11 +1,4 @@
-using UnityEngine;
-
+// the tank is a slow chaser with lots of health (the numbers are set on its prefab)
 public class EnemyTank : EnemyBase
 {
-    void Reset()
-    {
-        moveSpeed = 1.6f;
-        maxHealth = 150f;
-        contactDamage = 25f;
-    }
 }

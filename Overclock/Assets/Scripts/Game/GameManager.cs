@@ -5,10 +5,13 @@ public class GameManager : MonoBehaviour
 {
     public static GameManager instance;
 
-    public float runLength = 300f; // survive 5 minutes to win
+    // kills needed to clear each wave, clearing the last one wins the game
+    public int[] killsToEndWave = { 25, 40, 60, 80, 100 };
 
     public float timer;
     public int kills;
+    public int wave = 1;
+    public int waveKills;
     public bool gameOver;
     public bool playerWon;
 
@@ -17,11 +20,11 @@ public class GameManager : MonoBehaviour
     void Awake()
     {
         instance = this;
+        Time.timeScale = 1;
     }
 
     void Start()
     {
-        Time.timeScale = 1;
         playerHealth = GameObject.FindWithTag("Player").GetComponent<PlayerHealth>();
     }
 
@@ -29,14 +32,11 @@ public class GameManager : MonoBehaviour
     {
         if (gameOver)
         {
-            if (Input.GetKeyDown(KeyCode.R))
-            {
-                Restart();
-            }
+            if (Input.GetKeyDown(KeyCode.R)) Restart();
             return;
         }
 
-        // check for death first, so dying on the very last frame still counts as a loss
+        // check for death first, so dying on the same frame as the last kill is still a loss
         if (playerHealth == null || playerHealth.currentHealth <= 0)
         {
             EndRun(false);
@@ -44,10 +44,17 @@ public class GameManager : MonoBehaviour
         }
 
         timer += Time.deltaTime;
-        if (timer >= runLength)
+
+        int needed = killsToEndWave[wave - 1];
+        if (waveKills >= needed && wave == killsToEndWave.Length)
         {
-            timer = runLength;
+            waveKills = needed;
             EndRun(true);
+        }
+        else if (waveKills >= needed)
+        {
+            waveKills -= needed; // extra kills count for the next wave
+            wave++;
         }
     }
 
@@ -55,12 +62,11 @@ public class GameManager : MonoBehaviour
     {
         gameOver = true;
         playerWon = won;
-        Time.timeScale = 0; // freezes the enemies, bullets and spawning
+        Time.timeScale = 0; // freezes everything
     }
 
     public void Restart()
     {
-        Time.timeScale = 1;
         SceneManager.LoadScene(SceneManager.GetActiveScene().name);
     }
 }

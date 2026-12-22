@@ -1,71 +1,46 @@
 using UnityEngine;
 
-// the "Pulse" gun: shoots at the nearest enemy all by itself
+// the "Pulse" gun, it shoots at the nearest enemy by itself
 public class PlayerWeapon : MonoBehaviour
 {
     public PlayerProjectile projectilePrefab;
     public float damage = 15f;
     public float shotInterval = 0.25f;
     public float range = 9f;
-    public float projectileSpeed = 22f;
-    public float projectileLifetime = 1f;
 
     private float shotTimer;
 
     void Update()
     {
-        // no shooting once the run is over
-        if (GameManager.instance != null && GameManager.instance.gameOver)
-        {
-            return;
-        }
-
         shotTimer -= Time.deltaTime;
-        if (shotTimer > 0)
-        {
-            return;
-        }
+        if (shotTimer > 0 || GameManager.instance.gameOver) return;
 
-        // only shoot if there is an enemy in range (so no shots get wasted)
+        // only shoot when an enemy is in range, so no shots get wasted
         EnemyBase target = FindNearestEnemy();
-        if (target != null)
-        {
-            Shoot(target);
-            shotTimer = shotInterval;
-        }
+        if (target == null) return;
+
+        PlayerProjectile bullet = Instantiate(projectilePrefab, transform.position, Quaternion.identity);
+        bullet.damage = damage;
+        bullet.Launch(target.transform.position - transform.position);
+        shotTimer = shotInterval;
     }
 
     EnemyBase FindNearestEnemy()
     {
         EnemyBase nearest = null;
         float nearestDistance = range;
-
-        Collider2D[] hits = Physics2D.OverlapCircleAll(transform.position, range);
-        foreach (Collider2D hit in hits)
+        foreach (Collider2D hit in Physics2D.OverlapCircleAll(transform.position, range))
         {
             EnemyBase enemy = hit.GetComponent<EnemyBase>();
-            if (enemy != null && !enemy.IsDead())
+            if (enemy == null || enemy.IsDead()) continue;
+
+            float distance = Vector2.Distance(transform.position, enemy.transform.position);
+            if (distance <= nearestDistance)
             {
-                float distance = Vector2.Distance(transform.position, enemy.transform.position);
-                if (distance <= nearestDistance)
-                {
-                    nearest = enemy;
-                    nearestDistance = distance;
-                }
+                nearest = enemy;
+                nearestDistance = distance;
             }
         }
-
         return nearest;
-    }
-
-    void Shoot(EnemyBase target)
-    {
-        Vector2 direction = target.transform.position - transform.position;
-
-        PlayerProjectile projectile = Instantiate(projectilePrefab, transform.position, Quaternion.identity);
-        projectile.damage = damage;
-        projectile.speed = projectileSpeed;
-        projectile.lifetime = projectileLifetime;
-        projectile.Launch(direction);
     }
 }

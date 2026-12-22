@@ -1,38 +1,29 @@
 using UnityEngine;
 
-// a bullet fired by the player's weapon, it hits one enemy and disappears
+// the player's bullet, it hits one enemy and disappears
 public class PlayerProjectile : MonoBehaviour
 {
     public float speed = 22f;
     public float damage = 15f;
     public float lifetime = 1f;
+    public GameObject hitEffect;
 
     private bool hasHit;
 
     public void Launch(Vector2 direction)
     {
-        Rigidbody2D rb = GetComponent<Rigidbody2D>();
-        rb.linearVelocity = direction.normalized * speed;
-
-        // remove it if it misses
+        GetComponent<Rigidbody2D>().linearVelocity = direction.normalized * speed;
         Destroy(gameObject, lifetime);
     }
 
-    void OnTriggerEnter2D(Collider2D collision)
+    void OnTriggerEnter2D(Collider2D other)
     {
-        if (hasHit)
-        {
-            return;
-        }
+        EnemyBase enemy = other.GetComponent<EnemyBase>();
+        if (hasHit || enemy == null || enemy.IsDead()) return;
 
-        EnemyBase enemy = collision.GetComponent<EnemyBase>();
-        if (enemy == null || enemy.IsDead())
-        {
-            return;
-        }
-
-        hasHit = true;
+        hasHit = true; // so it can't hit two enemies at once
         enemy.TakeDamage(damage);
+        Instantiate(hitEffect, transform.position, Quaternion.identity);
         Destroy(gameObject);
     }
 }

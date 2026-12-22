@@ -1,13 +1,14 @@
 using UnityEngine;
 
+// draws grid lines around the camera, and follows it so the grid looks endless
 public class ArenaGrid : MonoBehaviour
 {
-    public int gridWidth = 50;
-    public int gridHeight = 50;
+    public int gridSize = 50;
     public float cellSize = 1f;
     public float lineWidth = 0.02f;
-
-    public Color gridColor = new Color(0.106f, 0.145f, 0.231f);
+    public int majorLineEvery = 4; // every 4th line is a bit brighter
+    public Color gridColor = new Color(0.08f, 0.11f, 0.18f);
+    public Color majorLineColor = new Color(0.11f, 0.15f, 0.26f);
     public Material lineMaterial;
 
     private Transform cam;
@@ -15,65 +16,44 @@ public class ArenaGrid : MonoBehaviour
     void Start()
     {
         cam = Camera.main.transform;
-        GenerateGrid();
+
+        float half = gridSize * cellSize / 2;
+        for (int i = 0; i <= gridSize; i++)
+        {
+            float pos = i * cellSize - half;
+            bool major = i % majorLineEvery == 0;
+            CreateLine(new Vector3(pos, -half), new Vector3(pos, half), major);
+            CreateLine(new Vector3(-half, pos), new Vector3(half, pos), major);
+        }
     }
 
-    // The grid is only drawn around the camera. It follows the camera in steps of whole
-    // cells, so the lines never seem to move and the grid looks like it goes on forever.
     void LateUpdate()
     {
-        transform.position = new Vector3(
-            Mathf.Round(cam.position.x / cellSize) * cellSize,
-            Mathf.Round(cam.position.y / cellSize) * cellSize,
-            transform.position.z
-        );
+        // move in steps as big as the gap between bright lines, so the lines never seem to move
+        float step = cellSize * majorLineEvery;
+        float x = Mathf.Round(cam.position.x / step) * step;
+        float y = Mathf.Round(cam.position.y / step) * step;
+        transform.position = new Vector3(x, y, transform.position.z);
     }
 
-    void GenerateGrid()
+    void CreateLine(Vector3 start, Vector3 end, bool major)
     {
-        float width = gridWidth * cellSize;
-        float height = gridHeight * cellSize;
-
-        Vector3 offset = new Vector3(-width / 2, -height / 2, 0);
-
-        // Vertical lines
-        for (int x = 0; x <= gridWidth; x++)
-        {
-            CreateLine(
-                offset + new Vector3(x * cellSize, 0, 0),
-                offset + new Vector3(x * cellSize, height, 0)
-            );
-        }
-
-        // Horizontal lines
-        for (int y = 0; y <= gridHeight; y++)
-        {
-            CreateLine(
-                offset + new Vector3(0, y * cellSize, 0),
-                offset + new Vector3(width, y * cellSize, 0)
-            );
-        }
-    }
-
-    void CreateLine(Vector3 start, Vector3 end)
-    {
-        GameObject line = new GameObject("Grid Line");
+        LineRenderer line = new GameObject("Grid Line").AddComponent<LineRenderer>();
         line.transform.SetParent(transform, false);
+        line.useWorldSpace = false;
+        line.SetPosition(0, start);
+        line.SetPosition(1, end);
+        line.widthMultiplier = lineWidth;
+        line.material = lineMaterial;
 
-        LineRenderer lr = line.AddComponent<LineRenderer>();
-
-        lr.useWorldSpace = false;
-        lr.positionCount = 2;
-        lr.SetPosition(0, start);
-        lr.SetPosition(1, end);
-
-        lr.startWidth = lineWidth;
-        lr.endWidth = lineWidth;
-
-        lr.material = lineMaterial;
-        lr.startColor = gridColor;
-        lr.endColor = gridColor;
-
-        lr.sortingOrder = -10;
+        Color color = gridColor;
+        line.sortingOrder = -10;
+        if (major)
+        {
+            color = majorLineColor;
+            line.sortingOrder = -9;
+        }
+        line.startColor = color;
+        line.endColor = color;
     }
 }

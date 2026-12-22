@@ -1,29 +1,24 @@
 using UnityEngine;
 
+// the shooter's bullet, it hurts the player and disappears
 public class EnemyProjectile : MonoBehaviour
 {
     public float speed = 8f;
     public float damage = 10f;
     public float lifetime = 5f;
 
-    private bool hasHit;
-
     public void Launch(Vector2 direction)
     {
-        Rigidbody2D rb = GetComponent<Rigidbody2D>();
-        rb.linearVelocity = direction.normalized * speed;
+        GetComponent<Rigidbody2D>().linearVelocity = direction.normalized * speed;
         Destroy(gameObject, lifetime);
     }
 
-    void OnTriggerEnter2D(Collider2D collision)
+    void OnTriggerEnter2D(Collider2D other)
     {
-        if (hasHit) return;
+        PlayerHealth playerHealth = other.GetComponent<PlayerHealth>();
+        if (playerHealth == null) return;
 
-        PlayerHealth health = collision.GetComponent<PlayerHealth>();
-        if (health == null) return;
-
-        hasHit = true;
-        health.TakeDamage(damage);
+        playerHealth.TakeDamage(damage);
         Destroy(gameObject);
     }
 }

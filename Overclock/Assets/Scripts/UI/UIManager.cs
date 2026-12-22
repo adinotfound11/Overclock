@@ -3,165 +3,138 @@ using UnityEngine.UI;
 
 public class UIManager : MonoBehaviour
 {
+    // (these still keep their last numbers after the player is destroyed)
     public PlayerHealth playerHealth;
-    public EnemySpawner spawner;
+    public PlayerExperience playerExperience;
     public CanvasScaler canvasScaler;
 
-    // health (top left)
+    // top bar
     public Image healthBarFill;
-    public Image healthBarLag; // white part that slowly shrinks after you get hit
+    public Image healthBarLag; // white part that slowly shrinks after a hit
     public Image heartIcon;
     public Text hpText;
-
-    // timer and wave (top middle), kills (top right)
     public Text timerText;
     public Text waveText;
     public Text killsText;
+
+    // xp bar
+    public Image xpBarFill;
+    public Text levelText;
+    public Text xpText;
+    public CanvasGroup levelUpPopup;
 
     // the big "WAVE 2" message
     public CanvasGroup waveBanner;
     public Text waveBannerTitle;
     public Text waveBannerMessage;
-    public string[] waveMessages = { "Survive for 5 minutes", "Runners incoming", "Tanks incoming", "Shooters incoming", "Final wave" };
+    public string[] waveMessages = { "Enemies incoming", "Runners incoming", "Tanks incoming", "Shooters incoming", "Final wave" };
 
-    // end of run screen
+    // end screen
     public GameObject resultsScreen;
     public Text resultsTitle;
     public Text resultsTime;
     public Text resultsKills;
     public Text resultsWave;
+    public Text resultsLevel;
 
-    // colours
-    public Color healthyColor = new Color(0f, 0.96f, 1f);    // cyan
-    public Color hurtColor = new Color(1f, 0.72f, 0f);       // amber
-    public Color dangerColor = new Color(1f, 0.13f, 0.43f);  // pink
-    public Color victoryColor = new Color(0.22f, 1f, 0.53f); // green
+    public Color healthyColor = new Color(0f, 0.96f, 1f);
+    public Color hurtColor = new Color(1f, 0.72f, 0f);
+    public Color dangerColor = new Color(1f, 0.13f, 0.43f);
+    public Color victoryColor = new Color(0.22f, 1f, 0.53f);
 
-    private int shownWave = 0;
+    private int shownWave;
+    private int shownLevel = 1;
     private float bannerTimer;
+    private float levelUpTimer;
     private float lagAmount = 1f;
 
     void Start()
     {
         resultsScreen.SetActive(false);
-        waveBanner.alpha = 0;
     }
 
     void Update()
     {
         GameManager game = GameManager.instance;
-        int waveCount = spawner.waveStartTimes.Length;
+        int killsNeeded = game.killsToEndWave[game.wave - 1];
+        int xpNeeded = playerExperience.XPNeeded();
 
-        // the UI is drawn on a small pixel grid (about 216 pixels tall) and scaled up by a whole number
-        // so the pixel font and the panels always stay sharp
-        int scale = Screen.height / 216;
-        int scaleFromWidth = Screen.width / 320;
-        if (scaleFromWidth < scale)
-        {
-            scale = scaleFromWidth;
-        }
-        if (scale < 1)
-        {
-            scale = 1;
-        }
-        canvasScaler.scaleFactor = scale;
+        // the UI is about 216 pixels tall, scaled up by a whole number so it stays sharp
+        canvasScaler.scaleFactor = Mathf.Max(1, Mathf.Min(Screen.height / 216, Screen.width / 320));
 
-        UpdateHealth();
+        // health bar: cyan, amber when below half, pink when below a quarter
+        float health = playerHealth.currentHealth / playerHealth.maxHealth;
+        Color color = healthyColor;
+        if (health <= 0.5f) color = hurtColor;
+        if (health <= 0.25f) color = dangerColor;
+        healthBarFill.color = color;
+        heartIcon.color = color;
+        healthBarFill.fillAmount = WholePixels(healthBarFill, health);
 
+        lagAmount = Mathf.MoveTowards(lagAmount, health, 0.5f * Time.deltaTime);
+        if (lagAmount < health) lagAmount = health;
+        healthBarLag.fillAmount = WholePixels(healthBarLag, lagAmount);
+
+        hpText.text = Mathf.CeilToInt(playerHealth.currentHealth).ToString();
         timerText.text = FormatTime(game.timer);
-        waveText.text = "WAVE " + spawner.currentWave + "/" + waveCount;
-        killsText.text = game.kills.ToString();
+        waveText.text = "WAVE " + game.wave + "/" + game.killsToEndWave.Length;
+        killsText.text = game.waveKills + "/" + killsNeeded;
+        xpBarFill.fillAmount = WholePixels(xpBarFill, (float)playerExperience.xp / xpNeeded);
+        levelText.text = "LV " + playerExperience.level;
+        xpText.text = playerExperience.xp + "/" + xpNeeded;
 
-        // show the banner for 3 seconds when a new wave starts (it fades out in the last second)
-        if (spawner.currentWave != shownWave)
+        // popups: "WAVE 2" for 3 seconds and "LEVEL UP" for 1.5 seconds, both fade out at the end
+        if (game.wave != shownWave)
         {
-            shownWave = spawner.currentWave;
+            shownWave = game.wave;
             waveBannerTitle.text = "WAVE " + shownWave;
-            waveBannerMessage.text = waveMessages[shownWave - 1];
+            waveBannerMessage.text = waveMessages[shownWave - 1] + " - kill " + killsNeeded;
             bannerTimer = 3f;
         }
-        bannerTimer -= Time.deltaTime;
-        waveBanner.alpha = Mathf.Clamp01(bannerTimer);
+        if (playerExperience.level != shownLevel)
+        {
+            shownLevel = playerExperience.level;
+            levelUpTimer = 1.5f;
+        }
 
-        // end of run screen
         if (game.gameOver && !resultsScreen.activeSelf)
         {
             resultsScreen.SetActive(true);
-            bannerTimer = 0; // hide the wave banner (time is frozen, so it would never fade on its own)
-            waveBanner.alpha = 0;
-
+            resultsTitle.text = "DEFEAT";
+            resultsTitle.color = dangerColor;
             if (game.playerWon)
             {
                 resultsTitle.text = "VICTORY";
                 resultsTitle.color = victoryColor;
             }
-            else
-            {
-                resultsTitle.text = "DEFEAT";
-                resultsTitle.color = dangerColor;
-            }
-
             resultsTime.text = FormatTime(game.timer);
             resultsKills.text = game.kills.ToString();
-            resultsWave.text = spawner.currentWave + "/" + waveCount;
+            resultsWave.text = game.wave + "/" + game.killsToEndWave.Length;
+            resultsLevel.text = playerExperience.level.ToString();
+
+            // hide the popups (time is frozen now, so they would never fade)
+            bannerTimer = 0;
+            levelUpTimer = 0;
         }
+
+        bannerTimer -= Time.deltaTime;
+        levelUpTimer -= Time.deltaTime;
+        waveBanner.alpha = Mathf.Clamp01(bannerTimer);
+        levelUpPopup.alpha = Mathf.Clamp01(levelUpTimer * 2);
     }
 
-    void UpdateHealth()
+    // rounds a bar up to whole pixels so its edge never looks blurry
+    float WholePixels(Image bar, float amount)
     {
-        float health = 0;
-        if (playerHealth != null)
-        {
-            health = playerHealth.currentHealth / playerHealth.maxHealth;
-        }
-        if (health < 0)
-        {
-            health = 0;
-        }
-
-        // fill the bar in whole pixels so it never looks blurry
-        float barWidth = healthBarFill.rectTransform.rect.width;
-        healthBarFill.fillAmount = Mathf.Ceil(health * barWidth) / barWidth;
-
-        // the white part catches up slowly so you can see how much you just lost
-        if (lagAmount > healthBarFill.fillAmount)
-        {
-            lagAmount = Mathf.MoveTowards(lagAmount, healthBarFill.fillAmount, 0.5f * Time.deltaTime);
-        }
-        else
-        {
-            lagAmount = healthBarFill.fillAmount;
-        }
-        healthBarLag.fillAmount = Mathf.Ceil(lagAmount * barWidth) / barWidth;
-
-        // cyan when healthy, amber when hurt, pink when almost dead
-        Color color = healthyColor;
-        if (health <= 0.25f)
-        {
-            color = dangerColor;
-        }
-        else if (health <= 0.5f)
-        {
-            color = hurtColor;
-        }
-        healthBarFill.color = color;
-        heartIcon.color = color;
-
-        if (playerHealth != null)
-        {
-            hpText.text = Mathf.CeilToInt(playerHealth.currentHealth).ToString();
-        }
-        else
-        {
-            hpText.text = "0";
-        }
+        float width = bar.rectTransform.rect.width;
+        return Mathf.Ceil(amount * width) / width;
     }
 
     // turns 168 seconds into "02:48"
     string FormatTime(float seconds)
     {
-        int minutes = (int)(seconds / 60);
-        int secs = (int)(seconds % 60);
+        int minutes = (int)seconds / 60;
+        int secs = (int)seconds % 60;
         return minutes.ToString("00") + ":" + secs.ToString("00");
     }
 }

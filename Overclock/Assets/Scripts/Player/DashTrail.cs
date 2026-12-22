@@ -5,7 +5,7 @@ using UnityEngine;
 public class DashTrail : MonoBehaviour
 {
     public float interval = 0.02f; // seconds between copies
-    public float fadeTime = 0.2f;  // seconds for a copy to fade out
+    public float fadeTime = 0.2f;
 
     private PlayerMovement movement;
     private SpriteRenderer sprite;
@@ -32,16 +32,15 @@ public class DashTrail : MonoBehaviour
         copy.sprite = sprite.sprite;
         copy.sharedMaterial = sprite.sharedMaterial;
         copy.sortingOrder = sprite.sortingOrder - 1;
-        copy.transform.SetPositionAndRotation(transform.position, transform.rotation);
+        copy.transform.position = transform.position;
         copy.transform.localScale = transform.lossyScale;
         Destroy(copy.gameObject, fadeTime);
 
-        float startTime = Time.time;
+        float alpha = 0.5f;
         while (copy != null)
         {
-            Color color = sprite.color;
-            color.a = 0.5f * (1 - (Time.time - startTime) / fadeTime);
-            copy.color = color;
+            copy.color = new Color(1, 1, 1, alpha);
+            alpha -= 0.5f * Time.deltaTime / fadeTime;
             yield return null;
         }
     }

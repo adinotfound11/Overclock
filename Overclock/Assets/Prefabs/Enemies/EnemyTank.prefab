@@ -183,6 +183,8 @@ MonoBehaviour:
   moveSpeed: 1.6
   maxHealth: 150
   contactDamage: 25
+  xpOrb: {fileID: 2001691290468322452, guid: 14200174c010e416bb6cbb6722d6982e, type: 3}
+  xpValue: 5
   separationRadius: 1.5
   separationStrength: 6
   flashMaterial: {fileID: 2100000, guid: 542da211a267b44f7b5fa08d3177be27, type: 2}
