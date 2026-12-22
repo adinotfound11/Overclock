@@ -21,7 +21,6 @@ public class UIManager : MonoBehaviour
     public Image xpBarFill;
     public Text levelText;
     public Text xpText;
-    public CanvasGroup levelUpPopup;
 
     // the big "WAVE 2" message
     public CanvasGroup waveBanner;
@@ -43,9 +42,7 @@ public class UIManager : MonoBehaviour
     public Color victoryColor = new Color(0.22f, 1f, 0.53f);
 
     private int shownWave;
-    private int shownLevel = 1;
     private float bannerTimer;
-    private float levelUpTimer;
     private float lagAmount = 1f;
 
     void Start()
@@ -83,18 +80,13 @@ public class UIManager : MonoBehaviour
         levelText.text = "LV " + playerExperience.level;
         xpText.text = playerExperience.xp + "/" + xpNeeded;
 
-        // popups: "WAVE 2" for 3 seconds and "LEVEL UP" for 1.5 seconds, both fade out at the end
+        // "WAVE 2" shows for 3 seconds and fades out at the end
         if (game.wave != shownWave)
         {
             shownWave = game.wave;
             waveBannerTitle.text = "WAVE " + shownWave;
             waveBannerMessage.text = waveMessages[shownWave - 1] + " - kill " + killsNeeded;
             bannerTimer = 3f;
-        }
-        if (playerExperience.level != shownLevel)
-        {
-            shownLevel = playerExperience.level;
-            levelUpTimer = 1.5f;
         }
 
         if (game.gameOver && !resultsScreen.activeSelf)
@@ -111,16 +103,12 @@ public class UIManager : MonoBehaviour
             resultsKills.text = game.kills.ToString();
             resultsWave.text = game.wave + "/" + game.killsToEndWave.Length;
             resultsLevel.text = playerExperience.level.ToString();
-
-            // hide the popups (time is frozen now, so they would never fade)
-            bannerTimer = 0;
-            levelUpTimer = 0;
         }
 
+        // the wave message is hidden while the game is paused (upgrade screen) or over
         bannerTimer -= Time.deltaTime;
-        levelUpTimer -= Time.deltaTime;
         waveBanner.alpha = Mathf.Clamp01(bannerTimer);
-        levelUpPopup.alpha = Mathf.Clamp01(levelUpTimer * 2);
+        if (Time.timeScale == 0) waveBanner.alpha = 0;
     }
 
     // rounds a bar up to whole pixels so its edge never looks blurry
