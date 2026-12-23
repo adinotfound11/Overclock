@@ -13,8 +13,11 @@ public class GameManager : MonoBehaviour
     public int waveKills;
     public bool gameOver;
     public bool playerWon;
+    public EnemySpawner spawner;
+    public EnemyBase boss;
 
     private PlayerHealth playerHealth;
+    private bool bossSpawned;
 
     void Awake()
     {
@@ -32,6 +35,7 @@ public class GameManager : MonoBehaviour
         if (gameOver)
         {
             if (Input.GetKeyDown(KeyCode.R)) Restart();
+            if (Input.GetKeyDown(KeyCode.Escape)) GoToMenu();
             return;
         }
 
@@ -47,7 +51,15 @@ public class GameManager : MonoBehaviour
         if (waveKills >= needed && wave == killsToEndWave.Length)
         {
             waveKills = needed;
-            EndRun(true);
+            if (!bossSpawned)
+            {
+                bossSpawned = true;
+                boss = spawner.SpawnBoss();
+            }
+            else if (boss == null)
+            {
+                EndRun(true);
+            }
         }
         else if (waveKills >= needed)
         {
@@ -66,5 +78,10 @@ public class GameManager : MonoBehaviour
     public void Restart()
     {
         SceneManager.LoadScene(SceneManager.GetActiveScene().name);
+    }
+
+    public void GoToMenu()
+    {
+        SceneManager.LoadScene("MainMenu");
     }
 }

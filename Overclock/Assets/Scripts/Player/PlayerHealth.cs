@@ -5,27 +5,29 @@ public class PlayerHealth : MonoBehaviour
     public float maxHealth = 100f;
     public float currentHealth;
     public float invulnerabilityTime = 0.75f;
-    public float blinksPerSecond = 6f;
-    public Material flashMaterial;
+    public float blinkSpeed = 0.08f;
 
     private float nextDamageTime;
-    private float hitTime = -10f;
+    private float blinkUntil;
+    private float blinkTimer;
     private SpriteRenderer sprite;
-    private Material normalMaterial;
 
     void Awake()
     {
         currentHealth = maxHealth;
         sprite = GetComponent<SpriteRenderer>();
-        normalMaterial = sprite.sharedMaterial;
     }
 
     void Update()
     {
-        float timeSinceHit = Time.unscaledTime - hitTime;
-        if (timeSinceHit < invulnerabilityTime)
+        if (Time.time < blinkUntil && Time.timeScale > 0)
         {
-            sprite.enabled = (int)(timeSinceHit * blinksPerSecond * 2) % 2 == 0;
+            blinkTimer -= Time.deltaTime;
+            if (blinkTimer <= 0)
+            {
+                sprite.enabled = !sprite.enabled;
+                blinkTimer = blinkSpeed;
+            }
         }
         else
         {
@@ -35,28 +37,25 @@ public class PlayerHealth : MonoBehaviour
 
     public void GrantInvulnerability(float seconds)
     {
-        nextDamageTime = Mathf.Max(nextDamageTime, Time.time + seconds);
+        if (Time.time + seconds > nextDamageTime) nextDamageTime = Time.time + seconds;
+    }
+
+    public void Heal(float amount)
+    {
+        currentHealth = currentHealth + amount;
+        if (currentHealth > maxHealth) currentHealth = maxHealth;
     }
 
     public void TakeDamage(float damage)
     {
         if (currentHealth <= 0 || Time.time < nextDamageTime) return;
 
-        currentHealth = Mathf.Max(0, currentHealth - damage);
+        currentHealth = currentHealth - damage;
+        if (currentHealth < 0) currentHealth = 0;
         nextDamageTime = Time.time + invulnerabilityTime;
-        hitTime = Time.unscaledTime;
-
-        sprite.sharedMaterial = flashMaterial;
-        Invoke("StopFlash", 0.1f);
-        Camera.main.GetComponent<CameraFollow>().Shake(0.15f, 0.25f);
-        Camera.main.GetComponent<RetroScreen>().Glitch();
+        blinkUntil = Time.time + invulnerabilityTime;
         SoundManager.instance.PlayPlayerHurt();
 
         if (currentHealth <= 0) Destroy(gameObject);
-    }
-
-    void StopFlash()
-    {
-        sprite.sharedMaterial = normalMaterial;
     }
 }

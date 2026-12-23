@@ -7,15 +7,15 @@ public class PlayerExperience : MonoBehaviour
 
     public int XPNeeded()
     {
-        return 5 + 3 * (level - 1);
+        return 5 + 6 * (level - 1);
     }
 
     public void AddXP(int amount)
     {
-        xp += amount;
-        while (xp >= XPNeeded())
+        xp = xp + amount;
+        if (xp >= XPNeeded())
         {
-            xp -= XPNeeded();
+            xp = xp - XPNeeded();
             level++;
         }
     }

@@ -1,28 +1,26 @@
 using UnityEngine;
 
-public abstract class EnemyBase : MonoBehaviour
+public class EnemyBase : MonoBehaviour
 {
     public float moveSpeed = 2f;
     public float maxHealth = 30f;
     public float contactDamage = 10f;
-    public float separationRadius = 1.5f;
-    public float separationStrength = 6f;
     public XPOrb xpOrb;
     public int xpValue = 1;
-    public Material flashMaterial;
-    public GameObject deathEffect;
+    public XPOrb healthOrb;
+    public int healthOrbChance = 5;
 
     protected Transform player;
     protected Rigidbody2D rb;
     private float health;
     private SpriteRenderer sprite;
-    private Material normalMaterial;
+    private Color normalColor;
 
     void Awake()
     {
         rb = GetComponent<Rigidbody2D>();
         sprite = GetComponent<SpriteRenderer>();
-        normalMaterial = sprite.sharedMaterial;
+        normalColor = sprite.color;
         health = maxHealth;
     }
 
@@ -40,7 +38,6 @@ public abstract class EnemyBase : MonoBehaviour
             return;
         }
         UpdateAI();
-        PushAwayFromOtherEnemies();
     }
 
     protected virtual void UpdateAI()
@@ -53,18 +50,15 @@ public abstract class EnemyBase : MonoBehaviour
         rb.linearVelocity = (player.position - transform.position).normalized * moveSpeed;
     }
 
-    void PushAwayFromOtherEnemies()
+    public void ScaleHealth(float multiplier)
     {
-        Vector2 push = Vector2.zero;
-        foreach (Collider2D other in Physics2D.OverlapCircleAll(rb.position, separationRadius))
-        {
-            if (other.attachedRigidbody == rb || other.GetComponent<EnemyBase>() == null) continue;
-            Vector2 away = rb.position - other.attachedRigidbody.position;
-            push += away.normalized * Mathf.Clamp01(1 - away.magnitude / separationRadius);
-        }
+        maxHealth = maxHealth * multiplier;
+        health = maxHealth;
+    }
 
-        float maxSpeed = Mathf.Max(moveSpeed, rb.linearVelocity.magnitude);
-        rb.linearVelocity = Vector2.ClampMagnitude(rb.linearVelocity + push * separationStrength, maxSpeed);
+    public float HealthPercent()
+    {
+        return health / maxHealth;
     }
 
     public void TakeDamage(float damage)
@@ -72,7 +66,7 @@ public abstract class EnemyBase : MonoBehaviour
         if (IsDead()) return;
 
         health -= damage;
-        sprite.sharedMaterial = flashMaterial;
+        sprite.color = Color.white;
         Invoke("StopFlash", 0.06f);
 
         if (IsDead()) Die();
@@ -80,7 +74,7 @@ public abstract class EnemyBase : MonoBehaviour
 
     void StopFlash()
     {
-        sprite.sharedMaterial = normalMaterial;
+        sprite.color = normalColor;
     }
 
     public bool IsDead()
@@ -92,10 +86,17 @@ public abstract class EnemyBase : MonoBehaviour
     {
         GameManager.instance.kills++;
         GameManager.instance.waveKills++;
-        Instantiate(deathEffect, transform.position, Quaternion.identity);
         SoundManager.instance.PlayEnemyDeath();
-        XPOrb orb = Instantiate(xpOrb, transform.position, Quaternion.identity);
-        orb.value = xpValue;
+
+        if (Random.Range(0, 100) < healthOrbChance)
+        {
+            Instantiate(healthOrb, transform.position, Quaternion.identity);
+        }
+        else
+        {
+            XPOrb orb = Instantiate(xpOrb, transform.position, Quaternion.identity);
+            orb.value = xpValue;
+        }
         Destroy(gameObject);
     }
 

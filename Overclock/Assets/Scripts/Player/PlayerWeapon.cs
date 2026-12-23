@@ -9,6 +9,7 @@ public class PlayerWeapon : MonoBehaviour
     public int bulletsPerShot = 1;
     public float spread = 10f;
     public int pierce = 0;
+    public LayerMask enemyLayer;
 
     private float shotTimer;
     private Overclock overclock;
@@ -20,43 +21,43 @@ public class PlayerWeapon : MonoBehaviour
 
     void Update()
     {
-        float speedUp = 1;
-        if (overclock.IsActive()) speedUp = overclock.fireRateBoost;
-        shotTimer -= Time.deltaTime * speedUp;
+        if (overclock.IsActive()) shotTimer -= Time.deltaTime * overclock.fireRateBoost;
+        else shotTimer -= Time.deltaTime;
+
         if (shotTimer > 0 || Time.timeScale == 0) return;
 
-        EnemyBase target = FindNearestEnemy();
+        Collider2D target = Physics2D.OverlapCircle(transform.position, 3f, enemyLayer);
+        if (target == null) target = Physics2D.OverlapCircle(transform.position, 6f, enemyLayer);
+        if (target == null) target = Physics2D.OverlapCircle(transform.position, range, enemyLayer);
         if (target == null) return;
 
         Vector2 direction = target.transform.position - transform.position;
-        for (int i = 0; i < bulletsPerShot; i++)
+
+        if (bulletsPerShot == 1)
         {
-            float angle = (i - (bulletsPerShot - 1) / 2f) * spread;
-            PlayerProjectile bullet = Instantiate(projectilePrefab, transform.position, Quaternion.identity);
-            bullet.damage = damage;
-            bullet.pierce = pierce;
-            bullet.Launch(Quaternion.Euler(0, 0, angle) * direction);
+            Shoot(direction, 0);
         }
+        if (bulletsPerShot == 2)
+        {
+            Shoot(direction, -spread / 2);
+            Shoot(direction, spread / 2);
+        }
+        if (bulletsPerShot >= 3)
+        {
+            Shoot(direction, -spread);
+            Shoot(direction, 0);
+            Shoot(direction, spread);
+        }
+
         SoundManager.instance.PlayShoot();
         shotTimer = shotInterval;
     }
 
-    EnemyBase FindNearestEnemy()
+    void Shoot(Vector2 direction, float angle)
     {
-        EnemyBase nearest = null;
-        float nearestDistance = range;
-        foreach (Collider2D hit in Physics2D.OverlapCircleAll(transform.position, range))
-        {
-            EnemyBase enemy = hit.GetComponent<EnemyBase>();
-            if (enemy == null || enemy.IsDead()) continue;
-
-            float distance = Vector2.Distance(transform.position, enemy.transform.position);
-            if (distance <= nearestDistance)
-            {
-                nearest = enemy;
-                nearestDistance = distance;
-            }
-        }
-        return nearest;
+        PlayerProjectile bullet = Instantiate(projectilePrefab, transform.position, Quaternion.identity);
+        bullet.damage = damage;
+        bullet.pierce = pierce;
+        bullet.Launch(Quaternion.Euler(0, 0, angle) * direction);
     }
 }

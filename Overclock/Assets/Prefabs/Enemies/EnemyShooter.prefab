@@ -11,9 +11,9 @@ GameObject:
   - component: {fileID: 3070877872059459242}
   - component: {fileID: 900795898553938244}
   - component: {fileID: 1850527707022267340}
-  - component: {fileID: 3364956739659549520}
   - component: {fileID: 7285435266420274522}
-  m_Layer: 0
+  - component: {fileID: 5166883875594238351}
+  m_Layer: 6
   m_Name: EnemyShooter
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -30,7 +30,7 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_LocalScale: {x: 0.75, y: 0.75, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 0}
@@ -84,8 +84,8 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 0
   m_MaskInteraction: 0
-  m_Sprite: {fileID: 21300000, guid: 25193f1da4d774aa3b111141caa8dd3e, type: 3}
-  m_Color: {r: 1, g: 1, b: 1, a: 1}
+  m_Sprite: {fileID: -2413806693520163455, guid: 13712a4aa6c2a4fd7990c0a6da22e42c, type: 3}
+  m_Color: {r: 1, g: 0.85, b: 0.1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
   m_DrawMode: 0
@@ -122,7 +122,30 @@ Rigidbody2D:
   m_SleepingMode: 1
   m_CollisionDetection: 0
   m_Constraints: 4
---- !u!58 &3364956739659549520
+--- !u!114 &7285435266420274522
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 842701328348084742}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ce769efe159d548e88ca97e293c4bc3d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::EnemyShooter
+  moveSpeed: 2.5
+  maxHealth: 40
+  contactDamage: 10
+  xpOrb: {fileID: 2001691290468322452, guid: 14200174c010e416bb6cbb6722d6982e, type: 3}
+  xpValue: 3
+  healthOrb: {fileID: 5312362082871221122, guid: 412007b307f6944519f409152d930c5e, type: 3}
+  healthOrbChance: 5
+  attackRange: 6
+  retreatRange: 4
+  fireInterval: 1.5
+  projectilePrefab: {fileID: 7481285985117113535, guid: 8ace174219bd84dbc82ef6f197c5197b, type: 3}
+--- !u!58 &5166883875594238351
 CircleCollider2D:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -157,29 +180,4 @@ CircleCollider2D:
   m_CompositeOperation: 0
   m_CompositeOrder: 0
   m_Offset: {x: 0, y: 0}
-  m_Radius: 0.35546875
---- !u!114 &7285435266420274522
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 842701328348084742}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: ce769efe159d548e88ca97e293c4bc3d, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::EnemyShooter
-  moveSpeed: 2.5
-  maxHealth: 40
-  contactDamage: 10
-  xpOrb: {fileID: 2001691290468322452, guid: 14200174c010e416bb6cbb6722d6982e, type: 3}
-  xpValue: 3
-  separationRadius: 1.5
-  separationStrength: 6
-  flashMaterial: {fileID: 2100000, guid: 542da211a267b44f7b5fa08d3177be27, type: 2}
-  deathEffect: {fileID: 8147946589314126008, guid: 2a0f53e05ece142b6a8073610fd96bc4, type: 3}
-  attackRange: 6
-  retreatRange: 4
-  fireInterval: 1.5
-  projectilePrefab: {fileID: 7481285985117113535, guid: 8ace174219bd84dbc82ef6f197c5197b, type: 3}
+  m_Radius: 0.5

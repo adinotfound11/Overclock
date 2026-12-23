@@ -3,6 +3,7 @@ using UnityEngine;
 public class XPOrb : MonoBehaviour
 {
     public int value = 1;
+    public float heal = 0f;
     public float magnetRadius = 2.5f;
     public float pullSpeed = 12f;
     public float pickupRadius = 0.5f;
@@ -21,7 +22,8 @@ public class XPOrb : MonoBehaviour
         float distance = Vector2.Distance(transform.position, player.transform.position);
         if (distance < pickupRadius)
         {
-            player.AddXP(value);
+            if (heal > 0) player.GetComponent<PlayerHealth>().Heal(heal);
+            else player.AddXP(value);
             SoundManager.instance.PlayPickup();
             Destroy(gameObject);
         }

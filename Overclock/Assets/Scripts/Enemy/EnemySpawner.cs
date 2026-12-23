@@ -6,34 +6,45 @@ public class EnemySpawner : MonoBehaviour
     public GameObject runnerPrefab;
     public GameObject tankPrefab;
     public GameObject shooterPrefab;
+    public GameObject bossPrefab;
+    public UIManager ui;
 
-    public float[] spawnIntervals = { 0.6f, 0.5f, 0.4f, 0.3f, 0.25f };
+    public float[] spawnIntervals = { 0.7f, 0.8f, 0.8f, 0.9f, 0.9f };
+    public int[] groupSize = { 1, 1, 2, 2, 3 };
+    public float[] healthMultiplier = { 1f, 1.25f, 1.5f, 1.8f, 2.2f };
     public int[] chaserChance = { 100, 70, 60, 45, 35 };
     public int[] runnerChance = { 0, 30, 25, 25, 30 };
     public int[] tankChance = { 0, 0, 15, 15, 20 };
 
+    public float ambushInterval = 35f;
+    public float spawnDistance = 12f;
     public int maxAlive = 80;
-    public float minSpawnDistance = 10f;
-    public float maxSpawnDistance = 14f;
 
-    private Camera cam;
     private Transform player;
     private float spawnTimer;
+    private float ambushTimer;
 
     void Start()
     {
-        cam = Camera.main;
         player = GameObject.FindWithTag("Player").transform;
+        ambushTimer = ambushInterval;
     }
 
     void Update()
     {
-        if (player == null || GameManager.instance.gameOver) return;
+        if (player == null || GameManager.instance.gameOver || GameManager.instance.boss != null) return;
+
+        int wave = GameManager.instance.wave - 1;
+
+        ambushTimer -= Time.deltaTime;
+        if (ambushTimer <= 0)
+        {
+            ambushTimer = ambushInterval;
+            if (wave > 0) Ambush(wave);
+        }
 
         spawnTimer -= Time.deltaTime;
         if (spawnTimer > 0 || transform.childCount >= maxAlive) return;
-
-        int wave = GameManager.instance.wave - 1;
         spawnTimer = spawnIntervals[wave];
 
         GameObject prefab = shooterPrefab;
@@ -42,16 +53,41 @@ public class EnemySpawner : MonoBehaviour
         else if (roll < chaserChance[wave] + runnerChance[wave]) prefab = runnerPrefab;
         else if (roll < chaserChance[wave] + runnerChance[wave] + tankChance[wave]) prefab = tankPrefab;
 
-        for (int i = 0; i < 12; i++)
+        Vector2 position = (Vector2)player.position + Random.insideUnitCircle.normalized * spawnDistance;
+        Spawn(prefab, position, wave);
+
+        if (prefab == chaserPrefab || prefab == runnerPrefab)
         {
-            Vector2 direction = Random.insideUnitCircle.normalized;
-            Vector2 position = (Vector2)player.position + direction * Random.Range(minSpawnDistance, maxSpawnDistance);
-            Vector3 view = cam.WorldToViewportPoint(position);
-            if (view.x < -0.1f || view.x > 1.1f || view.y < -0.1f || view.y > 1.1f)
-            {
-                Instantiate(prefab, position, Quaternion.identity, transform);
-                return;
-            }
+            if (groupSize[wave] >= 2) Spawn(prefab, position + new Vector2(1, 0), wave);
+            if (groupSize[wave] >= 3) Spawn(prefab, position + new Vector2(0, 1), wave);
         }
+    }
+
+    void Ambush(int wave)
+    {
+        Vector2 center = player.position;
+        Spawn(chaserPrefab, center + new Vector2(11, 0), wave);
+        Spawn(chaserPrefab, center + new Vector2(-11, 0), wave);
+        Spawn(chaserPrefab, center + new Vector2(0, 11), wave);
+        Spawn(chaserPrefab, center + new Vector2(0, -11), wave);
+        Spawn(chaserPrefab, center + new Vector2(8, 8), wave);
+        Spawn(chaserPrefab, center + new Vector2(-8, 8), wave);
+        Spawn(chaserPrefab, center + new Vector2(8, -8), wave);
+        Spawn(chaserPrefab, center + new Vector2(-8, -8), wave);
+        ui.ShowBanner("AMBUSH", "Enemies on all sides");
+    }
+
+    void Spawn(GameObject prefab, Vector2 position, int wave)
+    {
+        GameObject enemy = Instantiate(prefab, position, Quaternion.identity, transform);
+        enemy.GetComponent<EnemyBase>().ScaleHealth(healthMultiplier[wave]);
+    }
+
+    public EnemyBase SpawnBoss()
+    {
+        Vector2 position = (Vector2)player.position + Random.insideUnitCircle.normalized * spawnDistance;
+        GameObject boss = Instantiate(bossPrefab, position, Quaternion.identity, transform);
+        ui.ShowBanner("BOSS", "Kill it to win");
+        return boss.GetComponent<EnemyBase>();
     }
 }

@@ -1,4 +1,3 @@
-using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
@@ -12,7 +11,6 @@ public class UpgradeManager : MonoBehaviour
     public Overclock overclock;
 
     public GameObject upgradeScreen;
-    public GameObject[] cards;
     public Text[] cardNames;
     public Text[] cardTexts;
     public Text[] cardLevels;
@@ -21,7 +19,7 @@ public class UpgradeManager : MonoBehaviour
     public string[] upgradeTexts = { "+20% damage", "Shoot 10% faster", "Move 10% faster", "+1 bullet per shot", "Heal 25 HP", "Bullets go through +1 enemy", "Cool down 20% faster" };
     public int[] maxPicks = { 5, 5, 4, 2, 99, 2, 3 };
 
-    private int[] picks;
+    private int[] picks = new int[7];
     private int[] cardUpgrade = new int[3];
     private int levelsDone = 1;
     private float openTime;
@@ -32,7 +30,6 @@ public class UpgradeManager : MonoBehaviour
 
     void Start()
     {
-        picks = new int[upgradeNames.Length];
         baseDamage = playerWeapon.damage;
         baseShotInterval = playerWeapon.shotInterval;
         baseMoveSpeed = playerMovement.moveSpeed;
@@ -53,62 +50,53 @@ public class UpgradeManager : MonoBehaviour
 
     void ShowChoices()
     {
-        List<int> choices = new List<int>();
-        for (int i = 0; i < upgradeNames.Length; i++)
-        {
-            bool fullHealth = i == 4 && playerHealth.currentHealth >= playerHealth.maxHealth;
-            if (picks[i] < maxPicks[i] && !fullHealth) choices.Add(i);
-        }
-
-        if (choices.Count == 0)
-        {
-            levelsDone++;
-            return;
-        }
-
-        for (int card = 0; card < 3; card++)
-        {
-            cards[card].SetActive(choices.Count > 0);
-            if (choices.Count > 0)
-            {
-                int random = Random.Range(0, choices.Count);
-                int upgrade = choices[random];
-                choices.RemoveAt(random);
-
-                cardUpgrade[card] = upgrade;
-                cardNames[card].text = upgradeNames[upgrade];
-                cardTexts[card].text = upgradeTexts[upgrade];
-                cardLevels[card].text = "";
-                if (maxPicks[upgrade] < 99) cardLevels[card].text = "LV " + (picks[upgrade] + 1) + "/" + maxPicks[upgrade];
-            }
-        }
+        int first = Random.Range(0, 7);
+        SetCard(0, first);
+        SetCard(1, (first + 1) % 7);
+        SetCard(2, (first + 2) % 7);
 
         upgradeScreen.SetActive(true);
-        SoundManager.instance.PlayLevelUp();
+        SoundManager.instance.PlaySelect();
         Time.timeScale = 0;
         openTime = Time.unscaledTime;
     }
 
+    void SetCard(int card, int upgrade)
+    {
+        cardUpgrade[card] = upgrade;
+        cardNames[card].text = upgradeNames[upgrade];
+        cardTexts[card].text = upgradeTexts[upgrade];
+        cardLevels[card].text = "LV " + (picks[upgrade] + 1) + "/" + maxPicks[upgrade];
+
+        if (upgrade == 4) cardLevels[card].text = "";
+        if (picks[upgrade] >= maxPicks[upgrade])
+        {
+            cardLevels[card].text = "MAX";
+            cardTexts[card].text = "Already maxed";
+        }
+    }
+
     public void Pick(int card)
     {
-        if (!upgradeScreen.activeSelf || !cards[card].activeSelf || Time.unscaledTime < openTime + 0.3f) return;
+        if (!upgradeScreen.activeSelf || Time.unscaledTime < openTime + 0.3f) return;
 
         int upgrade = cardUpgrade[card];
-        picks[upgrade]++;
+        if (picks[upgrade] < maxPicks[upgrade])
+        {
+            picks[upgrade]++;
+            if (upgrade == 0) playerWeapon.damage = baseDamage * (1 + 0.2f * picks[0]);
+            if (upgrade == 1) playerWeapon.shotInterval = baseShotInterval * (1 - 0.1f * picks[1]);
+            if (upgrade == 2) playerMovement.moveSpeed = baseMoveSpeed * (1 + 0.1f * picks[2]);
+            if (upgrade == 3) playerWeapon.bulletsPerShot = 1 + picks[3];
+            if (upgrade == 4) playerHealth.Heal(25);
+            if (upgrade == 5) playerWeapon.pierce = picks[5];
+            if (upgrade == 6) overclock.coolPerSecond = baseCooling * (1 + 0.2f * picks[6]);
+        }
+
         levelsDone++;
-
-        if (upgrade == 0) playerWeapon.damage = baseDamage * (1 + 0.2f * picks[0]);
-        if (upgrade == 1) playerWeapon.shotInterval = baseShotInterval * (1 - 0.1f * picks[1]);
-        if (upgrade == 2) playerMovement.moveSpeed = baseMoveSpeed * (1 + 0.1f * picks[2]);
-        if (upgrade == 3) playerWeapon.bulletsPerShot = 1 + picks[3];
-        if (upgrade == 4) playerHealth.currentHealth = Mathf.Min(playerHealth.maxHealth, playerHealth.currentHealth + 25);
-        if (upgrade == 5) playerWeapon.pierce = picks[5];
-        if (upgrade == 6) overclock.coolPerSecond = baseCooling * (1 + 0.2f * picks[6]);
-
         SoundManager.instance.PlaySelect();
         EventSystem.current.SetSelectedGameObject(null);
         upgradeScreen.SetActive(false);
         Time.timeScale = 1;
-        if (playerExperience.level > levelsDone) ShowChoices();
     }
 }

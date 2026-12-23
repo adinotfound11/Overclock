@@ -1,4 +1,3 @@
-using System.Collections.Generic;
 using UnityEngine;
 
 public class SoundManager : MonoBehaviour
@@ -16,21 +15,14 @@ public class SoundManager : MonoBehaviour
     public float playerHurtVolume = 0.7f;
     public float pickupVolume = 0.25f;
     public float selectVolume = 0.5f;
-    public float overheatVolume = 0.6f;
-    public float minTimeBetween = 0.05f;
 
-    private AudioSource[] sources = new AudioSource[12];
-    private int nextSource;
-    private Dictionary<AudioClip, float> lastPlayed = new Dictionary<AudioClip, float>();
+    private AudioSource audioSource;
+    private float nextDeathSoundTime;
 
     void Awake()
     {
         instance = this;
-        for (int i = 0; i < sources.Length; i++)
-        {
-            sources[i] = gameObject.AddComponent<AudioSource>();
-            sources[i].playOnAwake = false;
-        }
+        audioSource = GetComponent<AudioSource>();
     }
 
     void Update()
@@ -44,50 +36,33 @@ public class SoundManager : MonoBehaviour
 
     public void PlayShoot()
     {
-        Play(shootSound, shootVolume, Random.Range(0.95f, 1.05f));
+        audioSource.PlayOneShot(shootSound, shootVolume);
     }
 
     public void PlayEnemyDeath()
     {
-        Play(enemyDeathSound, enemyDeathVolume, Random.Range(0.9f, 1.1f));
+        if (Time.time < nextDeathSoundTime) return;
+        nextDeathSoundTime = Time.time + 0.05f;
+        audioSource.PlayOneShot(enemyDeathSound, enemyDeathVolume);
     }
 
     public void PlayPlayerHurt()
     {
-        Play(playerHurtSound, playerHurtVolume, 1f);
+        audioSource.PlayOneShot(playerHurtSound, playerHurtVolume);
     }
 
     public void PlayPickup()
     {
-        Play(pickupSound, pickupVolume, Random.Range(0.95f, 1.1f));
+        audioSource.PlayOneShot(pickupSound, pickupVolume);
     }
 
     public void PlaySelect()
     {
-        Play(selectSound, selectVolume, 1f);
-    }
-
-    public void PlayLevelUp()
-    {
-        Play(selectSound, selectVolume, 1.3f);
+        audioSource.PlayOneShot(selectSound, selectVolume);
     }
 
     public void PlayOverheat()
     {
-        Play(enemyDeathSound, overheatVolume, 0.5f);
-    }
-
-    void Play(AudioClip clip, float volume, float pitch)
-    {
-        if (clip == null) return;
-        if (lastPlayed.ContainsKey(clip) && Time.unscaledTime < lastPlayed[clip] + minTimeBetween) return;
-        lastPlayed[clip] = Time.unscaledTime;
-
-        AudioSource source = sources[nextSource];
-        nextSource = (nextSource + 1) % sources.Length;
-        source.clip = clip;
-        source.volume = volume;
-        source.pitch = pitch;
-        source.Play();
+        audioSource.PlayOneShot(enemyDeathSound, playerHurtVolume);
     }
 }
